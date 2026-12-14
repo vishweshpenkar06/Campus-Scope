@@ -391,6 +391,16 @@ export function CollegeDetail({
 
         {tab === 'placements' &&
           (college.placements.length ? (
+            <>
+              <div className="mb-3 flex items-center gap-2">
+                <SourceBadge
+                  sourceName={college.placements[0].sourceName}
+                  sourceUrl={college.placements[0].sourceUrl}
+                  sourceDate={college.placements[0].sourceDate}
+                  verifiedAt={college.placements[0].verifiedAt}
+                />
+                <span className="text-xs text-muted-foreground">Placement figures are only as trustworthy as this badge.</span>
+              </div>
             <div className="overflow-x-auto rounded-xl border border-border">
               <table className="w-full text-left">
                 <thead className="bg-muted">
@@ -421,6 +431,7 @@ export function CollegeDetail({
                 </tbody>
               </table>
             </div>
+            </>
           ) : (
             <Empty text="No placement data available" />
           ))}

@@ -8,7 +8,7 @@ import {
   roundChances,
 } from '@/lib/probability'
 import { allow, clientIp } from '@/lib/rate-limit'
-import { citationFor, isVerified } from '@/lib/data/provenance'
+import { citationFor, isVerified, publishedWhere } from '@/lib/data/provenance'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,6 +36,7 @@ export async function POST(request: Request) {
       where: {
         exam,
         category,
+        ...publishedWhere(),
         ...(branch ? { branch: { contains: branch, mode: 'insensitive' } } : {}),
       },
       orderBy: { year: 'desc' },

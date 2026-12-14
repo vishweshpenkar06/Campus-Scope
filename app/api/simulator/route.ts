@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
+import { publishedWhere } from '@/lib/data/provenance'
 
 const PUBLIC_CACHE = { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30' }
 
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
   try {
     // latest round's closing cutoff per college+branch is the simulator's clearing bar
     const rows = await prisma.capRoundTrend.findMany({
-      where: { exam: parsed.data.exam, category: parsed.data.category, year: { gt: 2020 } },
+      where: { exam: parsed.data.exam, category: parsed.data.category, ...publishedWhere(), year: { gt: 2020 } },
       orderBy: [{ year: 'desc' }, { spotRoundCutoff: 'desc' }],
       include: { college: { select: { id: true, name: true, location: true } } },
     })

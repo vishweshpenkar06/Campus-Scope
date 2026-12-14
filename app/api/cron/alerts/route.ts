@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma'
+import { isCronAuthorized } from '@/lib/cron-auth'
 import { logEvent } from '@/lib/telemetry'
 import { sendAlertEmail } from '@/lib/notifications/email'
 
@@ -6,9 +7,7 @@ export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET
-  const auth = request.headers.get('authorization') ?? ''
-  if (!secret || auth !== `Bearer ${secret}`) {
+  if (!isCronAuthorized(request)) {
     return Response.json({ error: 'Forbidden' }, { status: 403 })
   }
 

@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma'
+import { publishedWhere } from '@/lib/data/provenance'
 import { collegeIdSchema, errorResponse } from '@/lib/validation'
 import { demoColleges } from '@/lib/demo-data'
 
@@ -28,8 +29,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
         courses: { orderBy: { name: 'asc' } },
         placements: { orderBy: { year: 'desc' } },
         reviews: { orderBy: { createdAt: 'desc' } },
-        cutoffs: { orderBy: { percentile: 'desc' } },
-        capRoundTrends: { orderBy: [{ year: 'desc' }, { branch: 'asc' }] },
+        cutoffs: { where: publishedWhere(), orderBy: { percentile: 'desc' }, take: 2000 },
+        capRoundTrends: { where: publishedWhere(), orderBy: [{ year: 'desc' }, { branch: 'asc' }], take: 500 },
         seatMatrices: { orderBy: { branch: 'asc' } },
         campusInsights: { orderBy: { createdAt: 'desc' } },
       },

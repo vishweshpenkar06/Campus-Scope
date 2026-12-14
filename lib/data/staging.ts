@@ -150,6 +150,41 @@ function hashPayload(payload: unknown): string {
   return createHash('sha256').update(JSON.stringify(payload)).digest('hex').slice(0, 32)
 }
 
+// Admin edits are untrusted input at publish time: re-validate the merged
+// payload (IMP2.0 0.5) so a record edit cannot publish percentile 999,
+// a bogus exam, or year 50000 past the staging review UI.
+function assertValidStagedPayload(payload: StagingPayload): void {
+  const inRange = (value: unknown) =>
+    typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100
+  if (payload.percentile !== undefined && !inRange(payload.percentile)) {
+    throw new Error('Percentile must be a number between 0 and 100.')
+  }
+  for (const field of ['round1Cutoff', 'round2Cutoff', 'round3Cutoff', 'spotRoundCutoff'] as const) {
+    const value = payload[field]
+    if (value !== undefined && value !== null && !inRange(value)) {
+      throw new Error(`${field} must be a number between 0 and 100.`)
+    }
+  }
+  if (payload.year !== undefined && (!Number.isInteger(payload.year) || payload.year < 2000 || payload.year > 2100)) {
+    throw new Error('Year must be an integer between 2000 and 2100.')
+  }
+  if (payload.capRound !== undefined && (!Number.isInteger(payload.capRound) || payload.capRound < 1 || payload.capRound > 4)) {
+    throw new Error('Cap round must be an integer between 1 and 4.')
+  }
+  if (payload.exam !== undefined && payload.exam !== 'CET' && payload.exam !== 'JEE') {
+    throw new Error("Exam must be 'CET' or 'JEE'.")
+  }
+  for (const field of ['category', 'branch'] as const) {
+    const value = payload[field]
+    if (value !== undefined && (typeof value !== 'string' || !value.trim())) {
+      throw new Error(`${field} must be a non-empty string.`)
+    }
+  }
+  if (!Number.isInteger(payload.collegeId) || (payload.collegeId as number) <= 0) {
+    throw new Error('collegeId must be a positive integer.')
+  }
+}
+
 export async function applyStagingRecord(
   prisma: PrismaClient,
   id: number,
@@ -165,6 +200,7 @@ export async function applyStagingRecord(
   const payload = { ...(staged.rawJson as unknown as StagingPayload), ...(edits ?? {}) }
   canApprove({ status: staged.status, rawJson: payload })
   if (!payload.collegeId) throw new Error('No college match. Edit the record to select a college first.')
+  assertValidStagedPayload(payload)
 
   const provenance = {
     // The registry URL is authoritative; a staged payload cannot inject an

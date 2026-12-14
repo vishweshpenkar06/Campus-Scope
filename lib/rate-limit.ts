@@ -45,9 +45,10 @@ export async function allow(key: string, limit = 20, windowMs = 60_000): Promise
 }
 
 export function clientIp(request: Request): string {
-  return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-    request.headers.get('x-real-ip') ??
-    'unknown'
-  )
+  // Prefer the platform-set header; otherwise take the LAST x-forwarded-for
+  // hop (appended by proxies) — the first hop is client-spoofable.
+  const realIp = request.headers.get('x-real-ip')?.trim()
+  if (realIp) return realIp
+  const forwarded = request.headers.get('x-forwarded-for')?.split(',').map((s) => s.trim()).filter(Boolean)
+  return forwarded?.[forwarded.length - 1] ?? 'unknown'
 }

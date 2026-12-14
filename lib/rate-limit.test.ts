@@ -30,9 +30,16 @@ describe('rate limiter', () => {
     expect(await allow('upstash-blocked', 5)).toBe(false)
   })
 
-  test('client IP prefers forwarded headers', () => {
+  test('client IP prefers x-real-ip, else last forwarded hop (first hop is spoofable)', () => {
     expect(
       clientIp(new Request('https://example.com', { headers: { 'x-forwarded-for': '1.2.3.4, 5.6.7.8' } }))
-    ).toBe('1.2.3.4')
+    ).toBe('5.6.7.8')
+    expect(
+      clientIp(
+        new Request('https://example.com', {
+          headers: { 'x-forwarded-for': '1.2.3.4', 'x-real-ip': '9.9.9.9' },
+        })
+      )
+    ).toBe('9.9.9.9')
   })
 })

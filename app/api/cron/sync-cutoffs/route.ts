@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma'
+import { isCronAuthorized } from '@/lib/cron-auth'
 import { runCutoffSync } from '@/lib/cron-sync'
 import { logEvent } from '@/lib/telemetry'
 
@@ -7,9 +8,7 @@ export const maxDuration = 60
 
 // External cron (any scheduler) hits this with `Authorization: Bearer $CRON_SECRET`
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET
-  const auth = request.headers.get('authorization') ?? ''
-  if (!secret || auth !== `Bearer ${secret}`) {
+  if (!isCronAuthorized(request)) {
     return Response.json({ error: 'Forbidden' }, { status: 403 })
   }
 

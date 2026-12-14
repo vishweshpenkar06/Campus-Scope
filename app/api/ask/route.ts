@@ -5,7 +5,7 @@ import { logEvent } from '@/lib/telemetry'
 import { admissionQuerySchema, parseQuery, toDbExam, type AdmissionQuery } from '@/lib/ai/query'
 import { classify, dedupeLatestRound } from '@/lib/predict-core'
 import { OTHER_THAN_HOME_PENALTY, PROBABILITY_MODEL_VERSION, clearChance } from '@/lib/probability'
-import { citationFor, type Citation } from '@/lib/data/provenance'
+import { citationFor, publishedWhere, type Citation } from '@/lib/data/provenance'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 30
@@ -101,6 +101,7 @@ async function answerPredict(query: AdmissionQuery) {
     where: {
       exam,
       category,
+      ...publishedWhere(),
       ...(query.branch ? { branch: { contains: query.branch, mode: 'insensitive' } } : {}),
     },
     include: {
@@ -111,7 +112,8 @@ async function answerPredict(query: AdmissionQuery) {
   })
 
   const filtered = dedupeLatestRound(rows).filter((row) => {
-    if (query.budget && row.college.fees > query.budget) return false
+    // fees === 0 means "not recorded" — exclude from budget-filtered answers.
+    if (query.budget && (!row.college.fees || row.college.fees > query.budget)) return false
     if (query.city && !row.college.location.toLowerCase().includes(query.city.toLowerCase())) return false
     return true
   })
@@ -223,7 +225,9 @@ async function answerEligibility(query: AdmissionQuery) {
 
 async function answerFees(query: AdmissionQuery) {
   const colleges = await prisma.college.findMany({
-    where: query.budget ? { fees: { lte: query.budget } } : {},
+    // fees > 0 excludes the "not recorded" sentinel so ₹0 never headlines
+    // as the lowest tuition (IMP2.0 Phase 0.3).
+    where: query.budget ? { fees: { gt: 0, lte: query.budget } } : { fees: { gt: 0 } },
     select: {
       id: true,
       name: true,
@@ -268,6 +272,7 @@ async function answerCompare(query: AdmissionQuery) {
 
   const rows = await prisma.cutoff.findMany({
     where: {
+      ...publishedWhere(),
       OR: query.colleges.map((name) => ({ college: { name: { contains: name, mode: 'insensitive' as const } } })),
       ...(query.exam ? { exam: toDbExam(query.exam) } : {}),
       ...(query.category ? { category: query.category } : {}),

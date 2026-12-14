@@ -22,7 +22,7 @@ const schema = z
   })
 
 export async function POST(request: Request) {
-  if (!allow(`alerts:${clientIp(request)}`, 5)) {
+  if (!(await allow(`alerts:${clientIp(request)}`, 5))) {
     return Response.json({ error: 'Too many requests — try again in a minute.' }, { status: 429 })
   }
   const parsed = schema.safeParse(await request.json().catch(() => null))

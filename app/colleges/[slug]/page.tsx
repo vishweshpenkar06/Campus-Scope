@@ -97,7 +97,7 @@ export async function generateMetadata({
   const college = await loadCollege(id)
   if (!college) return { title: 'College not found — CampusScope' }
   const title = `${college.name} cutoffs, fees, placements — CampusScope`
-  const description = `${college.name}, ${college.location}: verified cutoff trends, annual fees, and placement data with sources.`
+  const description = `${college.name}, ${college.location}: source-cited cutoff trends from public Maharashtra CAP PDFs. Fees and placements are shown only where verified.`
   return {
     title,
     description,

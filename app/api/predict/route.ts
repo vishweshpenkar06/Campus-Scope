@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { classify, computeScore, dedupeLatestRound } from '@/lib/predict-core'
-import { citationFor } from '@/lib/data/provenance'
+import { citationFor, publishedWhere } from '@/lib/data/provenance'
 import { allow, clientIp } from '@/lib/rate-limit'
 
 const inputSchema = z.object({
@@ -32,6 +32,7 @@ export async function POST(request: Request) {
       where: {
         exam,
         category,
+        ...publishedWhere(),
         ...(branch ? { branch: { contains: branch, mode: 'insensitive' } } : {}),
       },
     })
@@ -40,6 +41,7 @@ export async function POST(request: Request) {
       where: {
         exam,
         category,
+        ...publishedWhere(),
         ...(branch ? { branch: { contains: branch, mode: 'insensitive' } } : {}),
         // Keep the current year and one fallback year; older rows only matter
         // for the trend charts, not the live shortlist.
@@ -60,7 +62,9 @@ export async function POST(request: Request) {
 
   type Row = (typeof rows)[number]
   const filtered = dedupeLatestRound(rows).filter((c) => {
-    if (budget && c.college.fees > budget * 100000) return false
+    // fees === 0 means "not recorded" for official institutes — never treat
+    // unknown fees as affordable (IMP2.0 Phase 0.3).
+    if (budget && (!c.college.fees || c.college.fees > budget * 100000)) return false
     if (location && !c.college.location.toLowerCase().includes(location.toLowerCase())) return false
     return true
   })

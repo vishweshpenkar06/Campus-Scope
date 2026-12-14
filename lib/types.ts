@@ -35,7 +35,17 @@ export type CollegeCard = {
 
 export type CollegeDetail = Omit<CollegeCard, 'placements'> & {
   courses: { id: number; name: string; duration: string; fees: number }[]
-  placements: { id: number; year: number; avgPackage: number; highestPackage: number; placementRate: number }[]
+  placements: {
+    id: number
+    year: number
+    avgPackage: number
+    highestPackage: number
+    placementRate: number
+    sourceName?: string | null
+    sourceUrl?: string | null
+    sourceDate?: string | Date | null
+    verifiedAt?: string | Date | null
+  }[]
   reviews: { id: number; author: string; rating: number; comment: string; createdAt: string }[]
   cutoffs: CutoffRecord[]
   capRoundTrends?: CapRoundTrendRecord[]

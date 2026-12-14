@@ -10,7 +10,7 @@ const eventSchema = z.object({
 })
 
 export async function POST(request: Request) {
-  if (!allow(`analytics:${clientIp(request)}`, 30)) {
+  if (!(await allow(`analytics:${clientIp(request)}`, 30))) {
     return Response.json({ error: 'Too many requests' }, { status: 429 })
   }
   const parsed = eventSchema.safeParse(await request.json().catch(() => null))

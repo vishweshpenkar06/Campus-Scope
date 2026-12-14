@@ -28,6 +28,22 @@ export function isVerified(row: { verifiedAt: Date | null; sourceUrl: string | n
   return row.verifiedAt !== null && Boolean(row.sourceUrl?.trim())
 }
 
+// Query-layer publish gate (IMP2.0 Phase 0.2): in production, public decision
+// surfaces (predict / Ask / simulator / probability / compare) only ever read
+// verified rows, so unverified legacy data can never be ranked as fact.
+// Dev/test keep serving the labelled demo seed (unverified) so local flows
+// and e2e stay runnable; responses still disclose unverified counts.
+export function publishedWhere(): Record<string, unknown> {
+  if (process.env.NODE_ENV !== 'production') return {}
+  return {
+    AND: [
+      { verifiedAt: { not: null } },
+      { sourceUrl: { not: null } },
+      { NOT: { sourceUrl: '' } },
+    ],
+  }
+}
+
 export function freshnessDays(row: { sourceDate: Date | null }, now = new Date()): number | null {
   if (!row.sourceDate) return null
   const time = row.sourceDate.getTime()

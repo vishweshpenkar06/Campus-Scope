@@ -79,13 +79,17 @@ export async function ingestOfficialRows(
   })
 
   // Re-ingesting a document replaces exactly that document's rows. Other
-  // sources/years are untouched.
-  await prisma.cutoff.deleteMany({ where: { sourceDocumentId: sourceDocument.id } })
+  // sources/years are untouched. Delete+insert run in one transaction so a
+  // mid-ingest failure never leaves a document half-replaced (IMP2.0 0.4).
+  // ponytail: whole document in one tx (~30k rows max today) — split into
+  // per-batch transactions if source PDFs grow past that.
+  return prisma.$transaction(async (tx) => {
+  await tx.cutoff.deleteMany({ where: { sourceDocumentId: sourceDocument.id } })
 
   const collegeIds = new Map<string, number>()
   for (const instituteCode of new Set(rows.map((row) => canonicalInstituteCode(row.instituteCode)))) {
     const sample = rows.find((row) => canonicalInstituteCode(row.instituteCode) === instituteCode)!
-    const existing = await prisma.college.findUnique({
+    const existing = await tx.college.findUnique({
       where: { instituteCode },
       select: { id: true, location: true },
     })
@@ -94,12 +98,12 @@ export async function ingestOfficialRows(
       if (existing.location === 'Maharashtra') {
         const location = deriveLocation(instituteCode, sample.collegeName)
         if (location !== 'Maharashtra') {
-          await prisma.college.update({ where: { id: existing.id }, data: { location } })
+          await tx.college.update({ where: { id: existing.id }, data: { location } })
         }
       }
       continue
     }
-    const college = await prisma.college.create({
+    const college = await tx.college.create({
       data: {
         instituteCode,
         name: sample.collegeName,
@@ -158,11 +162,11 @@ export async function ingestOfficialRows(
       confidence: 0.98,
       }]
     })
-    const created = await prisma.cutoff.createMany({ data })
+    const created = await tx.cutoff.createMany({ data })
     rowsImported += created.count
   }
 
-  await prisma.sourceDocument.update({
+  await tx.sourceDocument.update({
     where: { id: sourceDocument.id },
     data: { rowsImported },
   })
@@ -175,6 +179,7 @@ export async function ingestOfficialRows(
     rowsSkipped,
     colleges: collegeIds.size,
   }
+  }, { timeout: 180_000, maxWait: 10_000 })
 }
 
 export async function rebuildTrends(prisma: PrismaClient): Promise<number> {
@@ -205,7 +210,6 @@ export async function rebuildTrends(prisma: PrismaClient): Promise<number> {
     GROUP BY "collegeId", "branch", "category", "year", "exam"
   `
 
-  await prisma.capRoundTrend.deleteMany()
   const data = groups
     .filter((group) => group.r1 !== null || group.r3 !== null)
     .map((group) => ({
@@ -226,9 +230,13 @@ export async function rebuildTrends(prisma: PrismaClient): Promise<number> {
       confidence: 0.95,
     }))
 
-  for (let index = 0; index < data.length; index += 2000) {
-    await prisma.capRoundTrend.createMany({ data: data.slice(index, index + 2000) })
-  }
+  // Swap trends atomically: a crash mid-rebuild must not leave an empty table.
+  await prisma.$transaction(async (tx) => {
+    await tx.capRoundTrend.deleteMany()
+    for (let index = 0; index < data.length; index += 2000) {
+      await tx.capRoundTrend.createMany({ data: data.slice(index, index + 2000) })
+    }
+  }, { timeout: 180_000, maxWait: 10_000 })
   return data.length
 }
 
