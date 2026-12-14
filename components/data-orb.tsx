@@ -48,7 +48,7 @@ export function DataOrb() {
       const inner = new THREE.Mesh(
         new THREE.IcosahedronGeometry(1.45, 1),
         new THREE.MeshBasicMaterial({
-          color: 0x6ea8c9,
+          color: 0xd98a5f,
           wireframe: true,
           transparent: true,
           opacity: 0.24,
@@ -73,7 +73,7 @@ export function DataOrb() {
       }
 
       const ringMaterial = new THREE.MeshBasicMaterial({
-        color: 0x9db8d2,
+        color: 0xe3b98a,
         transparent: true,
         opacity: 0.34,
       })
@@ -201,13 +201,13 @@ export function DataOrb() {
     >
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       <div className="pointer-events-none absolute inset-0">
-        <span className="absolute left-2 top-6 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[.16em] text-[#d8e5f4]">
+        <span className="absolute left-2 top-6 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[.16em] text-[#f0dcc0]">
           2026 · CAP R4
         </span>
-        <span className="absolute right-2 top-16 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[.16em] text-[#d8e5f4]">
+        <span className="absolute right-2 top-16 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[.16em] text-[#f0dcc0]">
           OPEN · GOPENS
         </span>
-        <span className="absolute bottom-16 left-2 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[.16em] text-[#d8e5f4]">
+        <span className="absolute bottom-16 left-2 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[.16em] text-[#f0dcc0]">
           DTE 16006
         </span>
         <span className="absolute bottom-5 right-2 rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[.16em] text-emerald-200">

@@ -48,24 +48,26 @@
 
 :root {
   color-scheme: light;
+  /* IMP2.0 retheme: warm paper white stays; ink is espresso, primary is
+     terracotta (green was tried and rejected — too cold against the paper). */
   --background: oklch(0.965 0.018 82);
-  --foreground: oklch(0.22 0.035 255);
+  --foreground: oklch(0.24 0.028 52);
   --card: oklch(0.985 0.012 82);
-  --card-foreground: oklch(0.19 0.025 255);
+  --card-foreground: oklch(0.21 0.025 52);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.32 0.09 242);
+  --popover-foreground: oklch(0.17 0.015 55);
+  --primary: oklch(0.54 0.135 48);
   --primary-foreground: oklch(0.985 0.012 82);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.42 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.97 0.006 80);
+  --secondary-foreground: oklch(0.21 0.02 52);
+  --muted: oklch(0.97 0.006 80);
+  --muted-foreground: oklch(0.46 0.02 55);
+  --accent: oklch(0.97 0.006 80);
+  --accent-foreground: oklch(0.21 0.02 52);
   --destructive: oklch(0.52 0.22 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(0.92 0.014 80);
+  --input: oklch(0.92 0.014 80);
+  --ring: oklch(0.62 0.12 52);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -84,14 +86,14 @@
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --background: oklch(0.15 0.012 55);
+  --foreground: oklch(0.93 0.02 80);
+  --card: oklch(0.195 0.014 55);
+  --card-foreground: oklch(0.93 0.02 80);
+  --popover: oklch(0.24 0.014 55);
+  --popover-foreground: oklch(0.93 0.02 80);
+  --primary: oklch(0.72 0.13 55);
+  --primary-foreground: oklch(0.2 0.03 50);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -120,14 +122,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     color-scheme: dark;
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
+    --background: oklch(0.15 0.012 55);
+    --foreground: oklch(0.93 0.02 80);
+    --card: oklch(0.195 0.014 55);
+    --card-foreground: oklch(0.93 0.02 80);
+    --popover: oklch(0.24 0.014 55);
+    --popover-foreground: oklch(0.93 0.02 80);
+    --primary: oklch(0.72 0.13 55);
+    --primary-foreground: oklch(0.2 0.03 50);
     --secondary: oklch(0.269 0 0);
     --secondary-foreground: oklch(0.985 0 0);
     --muted: oklch(0.269 0 0);
@@ -167,7 +169,7 @@
     }
   }
   body { @apply bg-background text-foreground; font-feature-settings: 'ss01' 1, 'cv11' 1; }
-  ::selection { background: oklch(0.78 0.09 190); color: oklch(0.16 0.03 250); }
+  ::selection { background: oklch(0.84 0.09 72); color: oklch(0.2 0.04 55); }
 }
 
 .eyebrow { @apply text-xs font-bold uppercase tracking-[0.2em] text-primary; }
@@ -192,6 +194,36 @@ header nav a:hover::after,
 header nav a:focus-visible::after {
   transform: scaleX(1);
 }
+
+/* Ambient background life (see components/motion/ambient-background.tsx).
+   The global prefers-reduced-motion block above collapses all of these. */
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(3.5rem, -2.5rem, 0) scale(1.18); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.12; transform: translateY(0) scale(0.75); }
+  50% { opacity: 1; transform: translateY(-12px) scale(1.2); }
+}
+@keyframes flap {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0.3); }
+}
+.animate-drift { animation: drift 16s ease-in-out infinite alternate; }
+.animate-drift-slow { animation: drift 24s ease-in-out infinite alternate-reverse; }
+.animate-bob { animation: bob 2.8s ease-in-out infinite; }
+.animate-twinkle { animation: twinkle 3.4s ease-in-out infinite; }
+.wing-l { transform-origin: right center; animation: flap 0.16s ease-in-out infinite alternate; }
+.wing-r { transform-origin: left center; animation: flap 0.16s ease-in-out infinite alternate; }
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+.animate-marquee { animation: marquee 48s linear infinite; }
+.animate-marquee:hover { animation-play-state: paused; }
 
 @media print {
   body * { visibility: hidden; }

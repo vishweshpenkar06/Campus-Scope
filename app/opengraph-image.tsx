@@ -16,7 +16,7 @@ export default function OpengraphImage() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           background: '#f7f3ec',
-          color: '#16213a',
+          color: '#2a1c11',
           padding: '72px',
           fontFamily: 'sans-serif',
         }}
@@ -29,7 +29,7 @@ export default function OpengraphImage() {
               justifyContent: 'center',
               width: 56,
               height: 56,
-              background: '#17315f',
+              background: '#9a4a22',
               color: '#f7f3ec',
               fontSize: 30,
               fontWeight: 700,
@@ -45,12 +45,12 @@ export default function OpengraphImage() {
           <div style={{ display: 'flex', fontSize: 74, fontWeight: 700, lineHeight: 1.02, letterSpacing: -3, maxWidth: 980 }}>
             Choose a college with your eyes open.
           </div>
-          <div style={{ display: 'flex', marginTop: 24, fontSize: 28, color: '#5b6475', maxWidth: 900 }}>
+          <div style={{ display: 'flex', marginTop: 24, fontSize: 28, color: '#776655', maxWidth: 900 }}>
             Sourced cutoffs, explainable predictions, and a shortlist you can defend.
           </div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '2px solid #d9d2c5', paddingTop: 24 }}>
-          <div style={{ display: 'flex', fontSize: 22, color: '#5b6475' }}>
+          <div style={{ display: 'flex', fontSize: 22, color: '#776655' }}>
             Maharashtra engineering admissions · every number has a citation
           </div>
           <div style={{ display: 'flex', fontSize: 22, fontWeight: 700 }}>campusscope</div>

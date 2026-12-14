@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { ArrowUpRight, GitCompareArrows, GraduationCap, Menu, X } from 'lucide-react'
 import { SessionProvider } from 'next-auth/react'
 import { MotionConfig, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion'
+import { AmbientBackground } from './motion/ambient-background'
 import { CompareProvider } from './compare-context'
 import { CompareTray } from './compare-tray'
 import { AuthButton } from './auth-button'
@@ -62,6 +63,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <SessionProvider>
         <MotionConfig reducedMotion="user">
         <ScrollProgress />
+        <AmbientBackground />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
@@ -147,7 +149,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </nav>
           </div>
         )}
-        <div id="main-content" tabIndex={-1} className="min-h-[60vh]">
+        <div id="main-content" tabIndex={-1} className="relative z-10 min-h-[60vh]">
           {children}
         </div>
         <footer className="border-t border-foreground/10 bg-background">

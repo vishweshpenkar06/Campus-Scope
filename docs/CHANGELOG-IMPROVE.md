@@ -293,6 +293,15 @@ institutes → parent WhatsApp → reviews.
   bar, nav underlines, card lift/zoom. All gated by `prefers-reduced-motion`
   (`MotionConfig reducedMotion="user"` + existing global CSS kill-switch).
 
+- Retheme + living background: paper white kept; ink/primary moved navy/blue →
+  pine/emerald → **espresso/terracotta** (green rejected as too cold). Ambient
+  layer (`components/motion/ambient-background.tsx`): drifting gradient blobs,
+  birds crossing the sky, wandering butterflies, fireflies in the dark dataset
+  section. Hero now sits on a COEP Pune campus photo (Wikimedia, verified local
+  file) under a theme-aware wash; Predictor section on a VIT Pune photo under a
+  terracotta wash; auto-scrolling campus photo marquee band added
+  (`components/photo-marquee.tsx`, pauses on hover, off under reduced-motion).
+
 Verification: `pnpm verify` green (66 tests + 4 selfchecks), `pnpm build` green.
 
 ## Final verification
