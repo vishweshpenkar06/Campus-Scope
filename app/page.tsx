@@ -13,6 +13,8 @@ import { AutoAllotment } from '@/components/auto-allotment'
 import { DeadlineBanner } from '@/components/deadline-banner'
 import { AskBox } from '@/components/ask/AskBox'
 import { StatsStrip } from '@/components/stats-strip'
+import { Reveal, RevealItem, WordReveal } from '@/components/motion/reveal'
+import { AnimatedNumber } from '@/components/motion/animated-number'
 import { useLanguage } from '@/components/i18n/use-language'
 import type { OnboardingState } from '@/lib/types'
 
@@ -63,30 +65,39 @@ export default function Page() {
       <main>
         <section className="border-b border-foreground/10 px-5 pb-20 pt-16 lg:px-8 lg:pb-28 lg:pt-24">
           <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-[1.15fr_.85fr] lg:items-end">
-            <div>
-              <p className="eyebrow">A research desk for your next decision</p>
-              <h1 className="mt-5 max-w-4xl font-serif text-6xl font-semibold leading-[.98] tracking-[-.04em] sm:text-8xl">
-                {t('heroTitle')}
-              </h1>
-              <p className="mt-7 max-w-2xl text-lg leading-8 text-muted-foreground">
-                {t('heroText')}
-              </p>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <Link
-                  href={hasResults ? '#recommendations' : '#explore'}
-                  className="inline-flex items-center gap-2 bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
-                >
-                  {hasResults ? t('explore') : t('browseDirectory')}{' '}
-                  <ArrowDown className="size-4" />
-                </Link>
-                <Link
-                  href="#predictor"
-                  className="inline-flex items-center gap-2 border border-foreground/15 px-5 py-3 text-sm font-semibold transition hover:border-primary hover:text-primary"
-                >
-                  {t('startingPoint')} <ArrowRight className="size-4" />
-                </Link>
-              </div>
-            </div>
+            <Reveal>
+              <RevealItem>
+                <p className="eyebrow">A research desk for your next decision</p>
+              </RevealItem>
+              <RevealItem>
+                <h1 className="mt-5 max-w-4xl font-serif text-6xl font-semibold leading-[.98] tracking-[-.04em] sm:text-8xl">
+                  <WordReveal text={t('heroTitle')} />
+                </h1>
+              </RevealItem>
+              <RevealItem>
+                <p className="mt-7 max-w-2xl text-lg leading-8 text-muted-foreground">
+                  {t('heroText')}
+                </p>
+              </RevealItem>
+              <RevealItem>
+                <div className="mt-9 flex flex-wrap gap-3">
+                  <Link
+                    href={hasResults ? '#recommendations' : '#explore'}
+                    className="inline-flex items-center gap-2 bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
+                  >
+                    {hasResults ? t('explore') : t('browseDirectory')}{' '}
+                    <ArrowDown className="size-4 animate-bounce" />
+                  </Link>
+                  <Link
+                    href="#predictor"
+                    className="group inline-flex items-center gap-2 border border-foreground/15 px-5 py-3 text-sm font-semibold transition hover:border-primary hover:text-primary"
+                  >
+                    {t('startingPoint')} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  </Link>
+                </div>
+              </RevealItem>
+            </Reveal>
+            <Reveal delay={0.15}>
             <aside className="border-l-2 border-primary pl-6">
               <p className="font-serif text-2xl leading-tight">
                 Not a ranking. A clearer way to make a shortlist.
@@ -99,15 +110,17 @@ export default function Page() {
                 <Database className="size-4 text-primary" /> Live catalog · Neon backed
               </div>
             </aside>
+            </Reveal>
           </div>
         </section>
 
         <section className="border-b border-foreground/10 bg-[#0b1a30] text-[#f7f3ec]">
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 lg:grid-cols-[.9fr_1.1fr] lg:items-center lg:px-8 lg:py-16">
-            <div>
+            <Reveal>
+              <RevealItem>
               <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#9db8d2]">The dataset, in motion</p>
               <h2 className="mt-3 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">
-                353,853 rows. One calm surface.
+                <AnimatedNumber value={353853} duration={1.8} /> rows. One calm surface.
               </h2>
               <p className="mt-4 max-w-xl text-sm leading-7 text-[#b9c9dc]">
                 Every point here is an official cutoff row, linked to the DTE PDF and page it came
@@ -132,7 +145,8 @@ export default function Page() {
               >
                 See the data methodology
               </Link>
-            </div>
+              </RevealItem>
+            </Reveal>
             <DataOrb />
           </div>
         </section>
@@ -141,6 +155,8 @@ export default function Page() {
 
         <section id="ask" className="border-b border-foreground/10 px-5 py-16 lg:px-8">
           <div className="mx-auto max-w-4xl">
+            <Reveal>
+              <RevealItem>
             <p className="eyebrow">Ask in your own words</p>
             <h2 className="mt-3 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
               A cited answer, not a guess.
@@ -149,6 +165,8 @@ export default function Page() {
               Percentile, category, branch, city, budget, dates — ask naturally. Slots stay editable,
               and every number is attached to the cutoff row it came from.
             </p>
+              </RevealItem>
+            </Reveal>
             <div className="mt-6">
               <AskBox />
             </div>
@@ -178,6 +196,8 @@ export default function Page() {
 
         <section id="explore" className="scroll-mt-8 px-5 py-20 lg:px-8">
           <div className="mx-auto max-w-7xl">
+            <Reveal>
+              <RevealItem>
             <div className="mb-10 flex flex-col gap-4 border-b border-foreground/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="eyebrow">{hasResults ? '02' : '01'} · Directory</p>
@@ -190,6 +210,8 @@ export default function Page() {
                 field.
               </p>
             </div>
+              </RevealItem>
+            </Reveal>
             <CollegeExplorer />
           </div>
         </section>
@@ -199,7 +221,8 @@ export default function Page() {
           className="scroll-mt-8 border-y border-foreground/10 bg-primary px-5 py-20 text-primary-foreground lg:px-8"
         >
           <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
-            <div>
+            <Reveal>
+              <RevealItem>
               <p className="text-xs font-bold uppercase tracking-[.2em] text-primary-foreground/65">
                 {hasResults ? '03' : '02'} · Shortlist check
               </p>
@@ -211,7 +234,8 @@ export default function Page() {
                 catalog. The result is directional—use it to begin research, never as an admissions
                 guarantee.
               </p>
-            </div>
+              </RevealItem>
+            </Reveal>
             <Predictor />
           </div>
         </section>

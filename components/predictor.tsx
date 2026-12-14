@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { motion } from 'framer-motion'
 import { ArrowRight, CircleHelp, RotateCcw, Shield, Target, TrendingUp } from 'lucide-react'
 import type { PredictorResult } from '@/lib/types'
 import { SourceBadge } from '@/components/data/SourceBadge'
@@ -152,7 +153,12 @@ export function Predictor({ defaultExam }: { defaultExam?: 'JEE' | 'CET' }) {
         </div>
 
         {result ? (
-          <div>
+          <motion.div
+            key={`${result.score}-${result.matchingColleges.length}-${result.matchingColleges[0]?.id ?? 'none'}`}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: 'easeOut' }}
+          >
             <div className="mt-6 flex items-baseline gap-2">
               <p className="font-serif text-5xl font-semibold">{result.score}</p>
               <span className="text-lg text-muted-foreground">/100</span>
@@ -176,9 +182,14 @@ export function Predictor({ defaultExam }: { defaultExam?: 'JEE' | 'CET' }) {
 
             {result.matchingColleges.length > 0 && (
               <div className="mt-5 max-h-48 overflow-y-auto">
-                {result.matchingColleges.slice(0, 8).map((c) => (
-                  <Link
+                {result.matchingColleges.slice(0, 8).map((c, index) => (
+                  <motion.div
                     key={`${c.id}-${c.branch}-${c.capRound}-${c.percentile}`}
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3, delay: index * 0.05, ease: 'easeOut' }}
+                  >
+                  <Link
                     href={`/college/${c.id}`}
                     className="flex items-center justify-between border-b border-border py-2 text-sm last:border-0 transition hover:bg-muted/50 -mx-2 px-2 rounded"
                   >
@@ -206,6 +217,7 @@ export function Predictor({ defaultExam }: { defaultExam?: 'JEE' | 'CET' }) {
                       {c.classification}
                     </span>
                   </Link>
+                  </motion.div>
                 ))}
               </div>
             )}
@@ -215,7 +227,7 @@ export function Predictor({ defaultExam }: { defaultExam?: 'JEE' | 'CET' }) {
                 <li key={item}>— {item}</li>
               ))}
             </ul>
-          </div>
+          </motion.div>
         ) : (
           <div className="flex min-h-36 flex-col justify-center">
             <p className="text-lg font-semibold">No prediction yet.</p>

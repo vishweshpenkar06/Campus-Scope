@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Database, FileCheck2, GraduationCap, ShieldCheck } from 'lucide-react'
+import { AnimatedNumber } from './motion/animated-number'
 
 type Stats = { cutoffs: number; colleges: number; sources: number; years: number }
 
@@ -18,10 +19,10 @@ export function StatsStrip() {
   if (!stats) return null
 
   const items = [
-    { label: 'Official cutoff rows', value: stats.cutoffs.toLocaleString('en-IN'), icon: Database },
-    { label: 'DTE institutes', value: stats.colleges.toLocaleString('en-IN'), icon: GraduationCap },
-    { label: 'Admission years', value: String(stats.years), icon: FileCheck2 },
-    { label: 'Source PDFs', value: String(stats.sources), icon: ShieldCheck },
+    { label: 'Official cutoff rows', count: stats.cutoffs, icon: Database },
+    { label: 'DTE institutes', count: stats.colleges, icon: GraduationCap },
+    { label: 'Admission years', count: stats.years, icon: FileCheck2 },
+    { label: 'Source PDFs', count: stats.sources, icon: ShieldCheck },
   ]
 
   return (
@@ -31,7 +32,9 @@ export function StatsStrip() {
           <div key={item.label} className="flex items-center gap-3 bg-background px-4 py-4">
             <item.icon className="size-4 text-primary" />
             <div>
-              <p className="font-serif text-xl font-semibold tabular-nums">{item.value}</p>
+              <p className="font-serif text-xl font-semibold tabular-nums">
+                <AnimatedNumber value={item.count} />
+              </p>
               <p className="text-[11px] text-muted-foreground">{item.label}</p>
             </div>
           </div>

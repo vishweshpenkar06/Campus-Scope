@@ -254,6 +254,47 @@ Hardening added:
   Playwright against a production build.
 - Added OG image, predictor/explore metadata, and `docs/DEPLOY-CHECKLIST.md`.
 
+## IMP 2.0 — Phase 0: Truth & Safety
+
+Roadmap: `IMP2.0.md`. Decisions: compressed-MVP-first sequencing; community code
+delete-or-gate (child safety); core stays free, monetization sequenced counselors →
+institutes → parent WhatsApp → reviews.
+
+- Fixed two dead rate limiters: `app/api/alerts/route.ts` and
+  `app/api/analytics/event/route.ts` called async `allow()` without `await`, so the
+  429 branches never fired. `clientIp` now prefers `x-real-ip`, else the *last*
+  `x-forwarded-for` hop (first hop is client-spoofable); test updated.
+- Verified-only serving (production): new `publishedWhere()` in
+  `lib/data/provenance.ts` gates cutoff/trend reads in predict, probability, Ask
+  (predict + compare intents), simulator, and college detail (also bounded with
+  `take`). Dev/test still serve the labelled demo seed; responses disclose
+  unverified counts. Official rows are verified either way.
+- Fees sentinel: `fees === 0` ("not recorded" for official institutes) is now
+  excluded from budget-filtered predict/Ask answers and from `answerFees` ordering,
+  instead of passing every budget / headlining as cheapest tuition.
+- Placement trust surface: Placements tab now shows a `SourceBadge` with the
+  row's provenance (type extended in `lib/types.ts`); SEO description no longer
+  claims "verified fees and placement data."
+- Atomic ingest: `ingestOfficialRows` delete+insert now runs in one
+  `$transaction` (180s timeout); `rebuildTrends` swap is transactional too — a
+  mid-run failure can no longer leave a document or trend table half-replaced.
+- Admin staging edits re-validated at publish (`assertValidStagedPayload`):
+  percentile/round cutoffs 0–100, year 2000–2100, capRound 1–4, exam enum,
+  non-empty category/branch, positive collegeId.
+- Cron auth unified in `lib/cron-auth.ts` (constant-time `timingSafeEqual`,
+  fail-closed) across sync-cutoffs/alerts/ingest; `/api/health?deep=1` requires
+  cron auth in production.
+- Ingest fetch bounded: 50MB streamed size cap (content-length pre-check +
+  reader abort) so a hostile/misconfigured source can't exhaust memory.
+
+- Motion polish: shared `Reveal`/`WordReveal`/`AnimatedNumber` system
+  (`components/motion/`) — hero word-mask stagger, scroll reveals on home
+  sections, count-up stats, predictor result stagger, header scroll-progress
+  bar, nav underlines, card lift/zoom. All gated by `prefers-reduced-motion`
+  (`MotionConfig reducedMotion="user"` + existing global CSS kill-switch).
+
+Verification: `pnpm verify` green (66 tests + 4 selfchecks), `pnpm build` green.
+
 ## Final verification
 
 - `pnpm verify`: 63 tests + 4 selfcheck suites, green.

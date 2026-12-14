@@ -172,6 +172,27 @@
 
 .eyebrow { @apply text-xs font-bold uppercase tracking-[0.2em] text-primary; }
 
+/* Animated underline for header nav links: grows left-to-right on hover/focus. */
+header nav a {
+  position: relative;
+}
+header nav a::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 5px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+header nav a:hover::after,
+header nav a:focus-visible::after {
+  transform: scaleX(1);
+}
+
 @media print {
   body * { visibility: hidden; }
   [data-print-root], [data-print-root] * { visibility: visible; }

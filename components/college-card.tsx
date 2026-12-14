@@ -26,7 +26,7 @@ export function CollegeCard({ college }: { college: College }) {
   }, [college.name, college.location])
 
   return (
-    <article className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm transition hover:shadow-md">
+    <article className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
       <div className="relative h-40 bg-muted">
         <div className="flex h-full items-center justify-center">
           <Building2 className="size-12 text-muted-foreground/30" />
@@ -39,7 +39,7 @@ export function CollegeCard({ college }: { college: College }) {
             sizes="(max-width: 768px) 100vw, 33vw"
             quality={70}
             unoptimized={Boolean(college.photoUrl?.startsWith('http'))}
-            className="object-cover"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
             onError={(event) => {
               event.currentTarget.style.display = 'none'
             }}

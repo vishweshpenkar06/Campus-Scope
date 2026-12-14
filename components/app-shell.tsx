@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, GitCompareArrows, GraduationCap, Menu, X } from 'lucide-react'
 import { SessionProvider } from 'next-auth/react'
+import { MotionConfig, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 import { CompareProvider } from './compare-context'
 import { CompareTray } from './compare-tray'
 import { AuthButton } from './auth-button'
@@ -22,6 +23,20 @@ const MOBILE_LINKS = [
   { href: '/shortlist', label: 'My shortlist' },
   { href: '/counsellors', label: 'Counsellors' },
 ]
+
+function ScrollProgress() {
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 })
+  if (reduce) return null
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="fixed inset-x-0 top-0 z-[70] h-0.5 origin-left bg-primary"
+      style={{ scaleX }}
+    />
+  )
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -45,6 +60,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <CompareProvider>
       <SessionProvider>
+        <MotionConfig reducedMotion="user">
+        <ScrollProgress />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
@@ -174,6 +191,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <CompareTray />
         <FeedbackButton />
         <OfflineBadge />
+        </MotionConfig>
       </SessionProvider>
     </CompareProvider>
   )
