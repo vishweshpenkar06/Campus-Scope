@@ -19,3 +19,5 @@ playwright-report/
 # OS
 .DS_Store
 .cache/
+.vercel
+.env*

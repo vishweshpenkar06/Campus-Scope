@@ -162,7 +162,9 @@ export async function ingestOfficialRows(
       confidence: 0.98,
       }]
     })
-    const created = await tx.cutoff.createMany({ data })
+    // skipDuplicates: a few PDFs repeat an identity key across layout variants;
+    // first row wins, the @@unique contract stays intact.
+    const created = await tx.cutoff.createMany({ data, skipDuplicates: true })
     rowsImported += created.count
   }
 
@@ -179,7 +181,7 @@ export async function ingestOfficialRows(
     rowsSkipped,
     colleges: collegeIds.size,
   }
-  }, { timeout: 180_000, maxWait: 10_000 })
+  }, { timeout: 900_000, maxWait: 10_000 })
 }
 
 export async function rebuildTrends(prisma: PrismaClient): Promise<number> {
@@ -236,7 +238,7 @@ export async function rebuildTrends(prisma: PrismaClient): Promise<number> {
     for (let index = 0; index < data.length; index += 2000) {
       await tx.capRoundTrend.createMany({ data: data.slice(index, index + 2000) })
     }
-  }, { timeout: 180_000, maxWait: 10_000 })
+  }, { timeout: 900_000, maxWait: 10_000 })
   return data.length
 }
 
