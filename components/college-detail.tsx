@@ -9,6 +9,7 @@ import { formatINR, formatPackage, formatRating, formatROI, parseFacilities } fr
 import { RoiBadge } from './roi-badge'
 import { ShareActions } from './share-actions'
 import { FinancialCard } from './financial-card'
+import { CostCalculator } from './cost-calculator'
 import { CapRoundTrends } from './cap-round-trends'
 import { SeatMatrix } from './seat-matrix'
 import { CampusInsights } from './campus-insights'
@@ -380,6 +381,7 @@ export function CollegeDetail({
                 Use the official fee brochure before budgeting.
               </div>
             )}
+            <CostCalculator fees={college.fees} hostelFees={college.hostelFees} hostelAvailable={college.hostelAvailable} />
             <CommuteChecker collegeName={college.name} location={college.location} />
           </div>
         )}

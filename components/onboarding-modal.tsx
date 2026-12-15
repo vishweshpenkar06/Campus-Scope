@@ -31,6 +31,7 @@ export function OnboardingModal({ onComplete }: { onComplete: (state: Onboarding
   const [percentile, setPercentile] = useState('')
   const [category, setCategory] = useState('OPEN')
   const [branch, setBranch] = useState('All Branches')
+  const [ageConfirmed, setAgeConfirmed] = useState(false)
   const [loading, setLoading] = useState(false)
   const dialogRef = useRef<HTMLDivElement>(null)
   const previouslyFocusedRef = useRef<HTMLElement | null>(null)
@@ -103,6 +104,17 @@ export function OnboardingModal({ onComplete }: { onComplete: (state: Onboarding
           <X className="size-5" />
         </button>
 
+        <label className="mb-6 flex items-start gap-3 rounded-xl border border-border p-4 text-sm leading-6">
+          <input
+            type="checkbox"
+            required
+            checked={ageConfirmed}
+            onChange={(e) => setAgeConfirmed(e.target.checked)}
+            className="mt-1 size-4 shrink-0 accent-primary"
+          />
+          <span>I confirm I am 18 or older, or a parent/guardian is involved and agrees to my use of CampusScope.</span>
+        </label>
+
         {step === 'exam' && (
           <div>
             <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">
@@ -119,7 +131,8 @@ export function OnboardingModal({ onComplete }: { onComplete: (state: Onboarding
             <div className="mt-8 grid gap-3">
               <button
                 onClick={() => selectExam('JEE')}
-                className="flex items-center gap-4 rounded-xl border border-border p-5 text-left transition hover:border-primary hover:bg-primary/5"
+                disabled={!ageConfirmed}
+                className="flex items-center gap-4 rounded-xl border border-border p-5 text-left transition hover:border-primary hover:bg-primary/5 disabled:opacity-60"
               >
                 <div className="grid size-12 place-items-center rounded-lg bg-primary/10 font-serif text-lg font-bold text-primary">
                   J
@@ -135,7 +148,8 @@ export function OnboardingModal({ onComplete }: { onComplete: (state: Onboarding
 
               <button
                 onClick={() => selectExam('CET')}
-                className="flex items-center gap-4 rounded-xl border border-border p-5 text-left transition hover:border-primary hover:bg-primary/5"
+                disabled={!ageConfirmed}
+                className="flex items-center gap-4 rounded-xl border border-border p-5 text-left transition hover:border-primary hover:bg-primary/5 disabled:opacity-60"
               >
                 <div className="grid size-12 place-items-center rounded-lg bg-primary/10 font-serif text-lg font-bold text-primary">
                   C
@@ -219,7 +233,7 @@ export function OnboardingModal({ onComplete }: { onComplete: (state: Onboarding
 
               <button
                 onClick={submit}
-                disabled={loading || !percentile}
+                disabled={loading || !percentile || !ageConfirmed}
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60"
               >
                 {loading ? (

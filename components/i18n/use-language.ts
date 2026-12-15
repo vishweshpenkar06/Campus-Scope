@@ -12,7 +12,30 @@ function getServerSnapshot(): Lang {
   return 'en'
 }
 
+// ?lang=mr|en wins on first load (shareable links); once the user toggles,
+// the stored choice takes over so LanguageToggle keeps working.
+let userChose = false
+
+function readParamLang(): Lang | null {
+  const param = new URLSearchParams(window.location.search).get('lang')
+  return param === 'mr' || param === 'en' ? param : null
+}
+
+function getSnapshot(): Lang {
+  if (typeof window === 'undefined') return 'en'
+  if (!userChose) {
+    const paramLang = readParamLang()
+    if (paramLang) return paramLang
+  }
+  return readLang()
+}
+
+function setLang(lang: Lang): void {
+  userChose = true
+  writeLang(lang)
+}
+
 export function useLanguage() {
-  const lang = useSyncExternalStore(subscribe, readLang, getServerSnapshot)
-  return { lang, t: (key: string) => translate(lang, key), setLang: writeLang }
+  const lang = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+  return { lang, t: (key: string) => translate(lang, key), setLang }
 }

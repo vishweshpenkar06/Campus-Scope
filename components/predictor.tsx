@@ -11,10 +11,13 @@ import { BRANCHES } from '@/lib/branches'
 import { clearChance } from '@/lib/probability'
 import { loadProfile, saveProfile } from '@/lib/profile'
 import { CATEGORIES } from '@/lib/categories'
+import { rankToPercentileApprox } from '@/lib/rank'
 
 export function Predictor({ defaultExam }: { defaultExam?: 'JEE' | 'CET' }) {
   const { t } = useLanguage()
   const [percentile, setPercentile] = useState('')
+  const [scoreMode, setScoreMode] = useState<'percentile' | 'rank'>('percentile')
+  const [rank, setRank] = useState('')
   const [category, setCategory] = useState('OPEN')
   const [branch, setBranch] = useState('Computer Engineering')
   const [exam, setExam] = useState<'JEE' | 'CET'>(defaultExam || 'CET')
@@ -41,18 +44,21 @@ export function Predictor({ defaultExam }: { defaultExam?: 'JEE' | 'CET' }) {
     saveProfile({ category, branch, exam })
   }, [category, branch, exam])
 
+  const effectivePercentile =
+    scoreMode === 'rank' && rank ? rankToPercentileApprox(Number(rank), exam) : Number(percentile)
+
   async function submit(event: React.FormEvent) {
     event.preventDefault()
     setLoading(true)
     setError('')
     setResult(null)
     try {
-      saveProfile({ percentile: Number(percentile), category, branch, exam })
+      saveProfile({ percentile: effectivePercentile, category, branch, exam })
       const response = await fetch('/api/predict', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          percentile: Number(percentile),
+          percentile: effectivePercentile,
           category,
           branch,
           exam,
@@ -101,20 +107,72 @@ export function Predictor({ defaultExam }: { defaultExam?: 'JEE' | 'CET' }) {
           </label>
         </div>
 
-        <label className="grid gap-2 text-sm font-semibold">
-          {t('percentile')}
-          <input
-            required
-            value={percentile}
-            onChange={(e) => setPercentile(e.target.value)}
-            type="number"
-            min="0"
-            max="100"
-            step="0.01"
-            placeholder="e.g. 92.5"
-            className="h-11 rounded-lg border border-input bg-background px-3 text-sm font-normal text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
-          />
-        </label>
+        <div className="grid gap-2">
+          <span className="text-sm font-semibold">Score type</span>
+          <div className="flex gap-2" role="group" aria-label="Score type">
+            <button
+              type="button"
+              aria-pressed={scoreMode === 'percentile'}
+              onClick={() => setScoreMode('percentile')}
+              className={`h-9 rounded-lg border px-4 text-sm font-semibold transition ${
+                scoreMode === 'percentile'
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-background text-foreground hover:border-primary hover:text-primary'
+              }`}
+            >
+              Percentile
+            </button>
+            <button
+              type="button"
+              aria-pressed={scoreMode === 'rank'}
+              onClick={() => setScoreMode('rank')}
+              className={`h-9 rounded-lg border px-4 text-sm font-semibold transition ${
+                scoreMode === 'rank'
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-background text-foreground hover:border-primary hover:text-primary'
+              }`}
+            >
+              Rank
+            </button>
+          </div>
+        </div>
+
+        {scoreMode === 'percentile' ? (
+          <label className="grid gap-2 text-sm font-semibold">
+            {t('percentile')}
+            <input
+              required
+              value={percentile}
+              onChange={(e) => setPercentile(e.target.value)}
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              placeholder="e.g. 92.5"
+              className="h-11 rounded-lg border border-input bg-background px-3 text-sm font-normal text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
+            />
+          </label>
+        ) : (
+          <label className="grid gap-2 text-sm font-semibold">
+            Your Rank
+            <input
+              required
+              value={rank}
+              onChange={(e) => setRank(e.target.value)}
+              type="number"
+              min="1"
+              step="1"
+              placeholder="e.g. 15000"
+              className="h-11 rounded-lg border border-input bg-background px-3 text-sm font-normal text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
+            />
+            {rank && Number(rank) > 0 && (
+              <span className="text-xs font-normal text-muted-foreground">
+                ≈ {rankToPercentileApprox(Number(rank), exam).toFixed(2)} percentile (estimate from candidate
+                volumes) — directional estimate, not official data.
+              </span>
+            )}
+          </label>
+        )}
 
         <label className="grid gap-2 text-sm font-semibold">
           {t('branch')}
@@ -239,7 +297,7 @@ export function Predictor({ defaultExam }: { defaultExam?: 'JEE' | 'CET' }) {
                         {c.classification}
                       </span>
                       <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
-                        ~{Math.round(clearChance(Number(percentile) || 0, c.percentile) * 100)}% chance
+                        ~{Math.round(clearChance(effectivePercentile || 0, c.percentile) * 100)}% chance
                       </span>
                     </span>
                   </Link>
@@ -267,6 +325,8 @@ export function Predictor({ defaultExam }: { defaultExam?: 'JEE' | 'CET' }) {
           type="button"
           onClick={() => {
             setPercentile('')
+            setRank('')
+            setScoreMode('percentile')
             setBudget('')
             setLocation('')
             setResult(null)

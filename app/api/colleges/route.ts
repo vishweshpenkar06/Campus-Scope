@@ -9,6 +9,18 @@ const PUBLIC_CACHE = { 'Cache-Control': 'public, s-maxage=60, stale-while-revali
 
 const PREVIEW = process.env.NODE_ENV !== 'production'
 
+// Sort/hostel filters parsed here (not in collegeQuerySchema) so the default
+// rating order and the rest of the query contract stay untouched.
+type CollegeSort = 'rating' | 'feesAsc' | 'feesDesc'
+function parseSort(value: string | null): CollegeSort {
+  if (value === 'feesAsc' || value === 'fesAsc') return 'feesAsc'
+  if (value === 'feesDesc') return 'feesDesc'
+  return 'rating'
+}
+function parseHostelOnly(value: string | null): boolean {
+  return value === 'true' || value === '1'
+}
+
 export async function GET(request: Request) {
   if (!process.env.DATABASE_URL) {
     return PREVIEW ? demoList(request) : errorResponse('The catalog is temporarily unavailable.', 503)
@@ -20,8 +32,11 @@ export async function GET(request: Request) {
       return errorResponse('Invalid query parameters', 400, parsed.error.flatten())
 
     const { q, location, branch, minFee, maxFee, minRating, page, pageSize } = parsed.data
+    const sort = parseSort(searchParams.get('sort'))
+    const hostelOnly = parseHostelOnly(searchParams.get('hostelOnly'))
 
     const where: Prisma.CollegeWhereInput = {
+      ...(hostelOnly ? { hostelAvailable: true } : {}),
       ...(q
         ? {
             OR: [
@@ -63,7 +78,12 @@ export async function GET(request: Request) {
       prisma.college.count({ where }),
       prisma.college.findMany({
         where,
-        orderBy: [{ rating: 'desc' }, { cutoffs: { _count: 'desc' } }, { name: 'asc' }],
+        orderBy:
+          sort === 'feesAsc'
+            ? [{ fees: 'asc' as const }, { rating: 'desc' as const }, { name: 'asc' as const }]
+            : sort === 'feesDesc'
+              ? [{ fees: 'desc' as const }, { rating: 'desc' as const }, { name: 'asc' as const }]
+              : [{ rating: 'desc' as const }, { cutoffs: { _count: 'desc' as const } }, { name: 'asc' as const }],
         skip: (page - 1) * pageSize,
         take: pageSize,
         include: {
@@ -103,15 +123,22 @@ async function demoList(request: Request) {
         pageSize: 12,
       }
 
+  const sort = parseSort(raw.sort ?? null)
+  const hostelOnly = parseHostelOnly(raw.hostelOnly ?? null)
+
   const filtered = demoColleges.filter((college) => {
     if (query.q && !`${college.name} ${college.location}`.toLowerCase().includes(query.q)) return false
     if (query.location && !college.location.toLowerCase().includes(query.location)) return false
     if (query.minFee !== undefined && college.fees < query.minFee) return false
     if (query.maxFee !== undefined && college.fees > query.maxFee) return false
     if (query.minRating !== undefined && college.rating < query.minRating) return false
+    if (hostelOnly && !college.hostelAvailable) return false
     if (query.branch && !college.courses?.some((c) => c.name.toLowerCase().includes(query.branch!.toLowerCase()))) return false
     return true
   })
+
+  if (sort === 'feesAsc') filtered.sort((a, b) => a.fees - b.fees || b.rating - a.rating)
+  else if (sort === 'feesDesc') filtered.sort((a, b) => b.fees - a.fees || b.rating - a.rating)
 
   return Response.json(
     {

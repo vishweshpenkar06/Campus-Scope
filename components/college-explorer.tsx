@@ -1,11 +1,13 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react'
+import { BookmarkPlus, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react'
 import { CollegeCard } from './college-card'
 import { Reveal, RevealItem } from './motion/reveal'
 import type { CollegeListResponse } from '@/lib/types'
 import { BRANCHES } from '@/lib/branches'
+
+type Sort = 'rating' | 'feesAsc' | 'feesDesc'
 
 type Filters = {
   q: string
@@ -14,8 +16,12 @@ type Filters = {
   maxFee: string
   minRating: string
   branch: string
+  hostelOnly: boolean
+  sort: Sort
   page: number
 }
+
+type SavedSearch = Omit<Filters, 'page'>
 
 const emptyFilters: Filters = {
   q: '',
@@ -24,7 +30,28 @@ const emptyFilters: Filters = {
   maxFee: '',
   minRating: '',
   branch: '',
+  hostelOnly: false,
+  sort: 'rating',
   page: 1,
+}
+
+const SAVED_SEARCHES_KEY = 'campusscope-saved-searches'
+
+function parseSortParam(value: string | null): Sort {
+  if (value === 'feesAsc' || value === 'fesAsc') return 'feesAsc'
+  if (value === 'feesDesc') return 'feesDesc'
+  return 'rating'
+}
+
+function loadSavedSearches(): SavedSearch[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const raw = window.localStorage.getItem(SAVED_SEARCHES_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
 }
 
 function readFilters(): Filters {
@@ -37,6 +64,8 @@ function readFilters(): Filters {
     maxFee: params.get('maxFee') ? String(Number(params.get('maxFee')) / 100000) : '',
     minRating: params.get('minRating') ?? '',
     branch: params.get('branch') ?? '',
+    hostelOnly: params.get('hostelOnly') === 'true' || params.get('hostelOnly') === '1',
+    sort: parseSortParam(params.get('sort')),
     page: Math.max(1, Number(params.get('page') ?? 1) || 1),
   }
 }
@@ -47,6 +76,13 @@ export function CollegeExplorer() {
   const [locations, setLocations] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
+  const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([])
+
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- localStorage is only readable after mount */
+    setSavedSearches(loadSavedSearches())
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [])
 
   useEffect(() => {
     fetch('/api/locations')
@@ -65,6 +101,8 @@ export function CollegeExplorer() {
     if (filters.maxFee) params.set('maxFee', String(Number(filters.maxFee) * 100000))
     if (filters.minRating) params.set('minRating', filters.minRating)
     if (filters.branch) params.set('branch', filters.branch)
+    if (filters.hostelOnly) params.set('hostelOnly', 'true')
+    if (filters.sort === 'feesAsc' || filters.sort === 'feesDesc') params.set('sort', filters.sort)
     window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`)
     try {
       const response = await fetch(`/api/colleges?${params}`)
@@ -85,8 +123,16 @@ export function CollegeExplorer() {
 
   const activeCount = useMemo(
     () =>
-      [filters.q, filters.location, filters.minFee, filters.maxFee, filters.minRating, filters.branch].filter(Boolean)
-        .length,
+      [
+        filters.q,
+        filters.location,
+        filters.minFee,
+        filters.maxFee,
+        filters.minRating,
+        filters.branch,
+        filters.hostelOnly ? 'hostel' : '',
+        filters.sort !== 'rating' ? filters.sort : '',
+      ].filter(Boolean).length,
     [filters]
   )
 
@@ -98,6 +144,34 @@ export function CollegeExplorer() {
     }))
 
   const reset = () => setFilters(emptyFilters)
+
+  const saveSearch = () => {
+    const { page: _page, ...search } = filters
+    const next = [...savedSearches, search].filter(
+      (item, index, arr) => arr.findIndex((other) => JSON.stringify(other) === JSON.stringify(item)) === index
+    )
+    setSavedSearches(next)
+    try {
+      window.localStorage.setItem(SAVED_SEARCHES_KEY, JSON.stringify(next))
+    } catch {
+      // storage unavailable (private mode) — keep the in-memory list
+    }
+  }
+
+  const removeSavedSearch = (index: number) => {
+    const next = savedSearches.filter((_, i) => i !== index)
+    setSavedSearches(next)
+    try {
+      window.localStorage.setItem(SAVED_SEARCHES_KEY, JSON.stringify(next))
+    } catch {
+      // ignore
+    }
+  }
+
+  const savedLabel = (search: SavedSearch) =>
+    [search.q, search.location, search.branch, search.maxFee ? `up to ₹${search.maxFee}L` : '', search.hostelOnly ? 'Hostel' : '']
+      .filter(Boolean)
+      .join(' · ') || 'Saved search'
 
   return (
     <section>
@@ -196,6 +270,63 @@ export function CollegeExplorer() {
             <RotateCcw className="size-4" /> Reset
           </button>
         </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <label className="inline-flex h-11 items-center gap-2 rounded-lg border border-input bg-background px-3 text-sm font-semibold">
+            <input
+              type="checkbox"
+              checked={filters.hostelOnly}
+              onChange={(event) => update({ hostelOnly: event.target.checked })}
+              className="size-4 accent-primary"
+            />
+            Hostel only
+          </label>
+          <label>
+            <span className="sr-only">Sort colleges</span>
+            <select
+              value={filters.sort}
+              onChange={(event) => update({ sort: parseSortParam(event.target.value) })}
+              className="h-11 rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+            >
+              <option value="rating">Sort: Top rated</option>
+              <option value="feesAsc">Sort: Fees — low to high</option>
+              <option value="feesDesc">Sort: Fees — high to low</option>
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={saveSearch}
+            className="inline-flex h-11 items-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold hover:border-primary hover:text-primary"
+          >
+            <BookmarkPlus className="size-4" /> Save search
+          </button>
+        </div>
+        {savedSearches.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-muted-foreground">Saved searches:</span>
+            {savedSearches.map((search, index) => (
+              <span
+                key={`${savedLabel(search)}-${index}`}
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-1 text-xs font-medium"
+              >
+                <button
+                  type="button"
+                  onClick={() => setFilters({ ...search, page: 1 })}
+                  className="hover:text-primary"
+                >
+                  {savedLabel(search)}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeSavedSearch(index)}
+                  aria-label={`Remove saved search ${savedLabel(search)}`}
+                  className="text-muted-foreground hover:text-destructive"
+                >
+                  <X className="size-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
       </form>
 
       <div className="mt-8 flex items-end justify-between">

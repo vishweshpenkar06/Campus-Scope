@@ -58,6 +58,7 @@ model College {
   savedBy               SavedCollege[]
   mentorSlots           MentorSlot[]
   forumPosts            ForumPost[]
+  claims                InstituteClaim[]
 
   @@index([name])
   @@index([location])
@@ -90,6 +91,10 @@ model User {
   counsellorProfile CounsellorProfile?
   leads             Lead[]
   alerts            AlertPreference[]
+  instituteClaims   InstituteClaim[]
+  payments          Payment[]
+  subscriptions     Subscription[]
+  pushSubscriptions PushSubscription[]
 }
 
 model Account {
@@ -512,17 +517,21 @@ model AdmissionDeadline {
 
 // Growth loop: directory of human counsellors and the leads students send them.
 model CounsellorProfile {
-  id          String   @id @default(cuid())
-  userId      String   @unique
-  displayName String
-  city        String
-  languages   String[]
-  verified    Boolean  @default(false)
-  bio         String
-  priceRange  String?
-  createdAt   DateTime @default(now())
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  leads       Lead[]
+  id                 String    @id @default(cuid())
+  userId             String    @unique
+  displayName        String
+  city               String
+  languages          String[]
+  verified           Boolean   @default(false)
+  verifiedAt         DateTime?
+  verifiedBy         String?
+  verificationMethod String?
+  expiresAt          DateTime?
+  bio                String
+  priceRange         String?
+  createdAt          DateTime  @default(now())
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  leads              Lead[]
 
   @@index([city, verified])
 }
@@ -567,4 +576,68 @@ model Feedback {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+model InstituteClaim {
+  id            String   @id @default(cuid())
+  collegeId     Int
+  userId        String
+  email         String
+  instituteCode String?
+  status        String   @default("pending")
+  note          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  college       College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([collegeId])
+}
+
+model Payment {
+  id                String   @id @default(cuid())
+  userId            String?
+  counsellorId      String?
+  amountPaisa       Int
+  currency          String   @default("INR")
+  purpose           String
+  provider          String   @default("razorpay")
+  providerOrderId   String?
+  providerPaymentId String?
+  status            String   @default("created")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+// ponytail: userId not @unique — one *active* sub per user is enforced in app
+// logic (partial unique index) once billing lands; history rows must survive expiry.
+model Subscription {
+  id               String    @id @default(cuid())
+  userId           String
+  plan             String
+  status           String    @default("active")
+  currentPeriodEnd DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([userId])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String?
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

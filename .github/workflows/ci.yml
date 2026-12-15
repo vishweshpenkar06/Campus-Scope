@@ -65,3 +65,81 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
+
+  lighthouse:
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: campusscope
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/campusscope
+      AUTH_SECRET: ci-only-secret
+      ADMIN_EMAILS: admin@campusscope.test
+      ALLOW_UNVERIFIED_DEMO: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:migrate
+      - run: pnpm seed
+      - run: pnpm build
+      - name: Start production server
+        run: |
+          nohup pnpm exec next start -p 3100 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3100/ > /dev/null; then echo "server up"; exit 0; fi
+            sleep 2
+          done
+          echo "server did not come up"; cat /tmp/next.log; exit 1
+      - name: Run Lighthouse
+        run: |
+          pnpm exec lighthouse http://localhost:3100/ \
+            --output=json --output-path=./lh.json \
+            --chrome-flags='--headless --no-sandbox --disable-gpu' \
+            --only-categories=accessibility,best-practices,seo,performance \
+            --quiet || true
+          test -s ./lh.json
+      - name: Summarize scores
+        if: always()
+        run: |
+          if [ -f ./lh.json ]; then
+            jq -r '.categories | to_entries[] | "\(.key): \(.value.score)"' ./lh.json | tee ./lh-summary.txt
+          else
+            echo "no lh.json produced" | tee ./lh-summary.txt
+          fi
+      - name: Upload Lighthouse report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: |
+            lh.json
+            lh-summary.txt
+          if-no-files-found: warn
+      - name: Assert score floors
+        run: |
+          perf=$(jq -r '.categories.performance.score' ./lh.json)
+          acc=$(jq -r '.categories.accessibility.score' ./lh.json)
+          seo=$(jq -r '.categories.seo.score' ./lh.json)
+          bp=$(jq -r '.categories["best-practices"].score' ./lh.json)
+          echo "performance=$perf accessibility=$acc seo=$seo best-practices=$bp"
+          awk -v v="$acc" 'BEGIN{exit !(v>=0.9)}'
+          awk -v v="$seo" 'BEGIN{exit !(v>=0.9)}'
+          awk -v v="$bp" 'BEGIN{exit !(v>=0.9)}'
+          awk -v v="$perf" 'BEGIN{exit !(v>=0.75)}'
