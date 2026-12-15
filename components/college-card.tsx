@@ -1,29 +1,21 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowUpRight, GitCompareArrows, Star, Home, Wifi, Building2 } from 'lucide-react'
 import { formatINR, formatRating, parseFacilities } from '@/lib/format'
 import { RoiBadge } from './roi-badge'
 import { useCompare } from './compare-context'
-import type { CollegeCard as College, GooglePlaceData } from '@/lib/types'
+import type { CollegeCard as College } from '@/lib/types'
 
 export function CollegeCard({ college }: { college: College }) {
   const { items, toggle } = useCompare()
   const selected = items.some((item) => item.id === college.id)
-  const [googleData, setGoogleData] = useState<GooglePlaceData | null>(null)
 
   const facilities = parseFacilities(college.facilities)
-
-  useEffect(() => {
-    fetch(`/api/google-places?name=${encodeURIComponent(college.name)}&location=${encodeURIComponent(college.location)}`)
-      .then((r) => r.json())
-      .then((body) => {
-        if (body.data) setGoogleData(body.data)
-      })
-      .catch(() => {})
-  }, [college.name, college.location])
+  // IMP3.0 Wave 8: no per-card Google Places fetch (was 12 API calls per
+  // explore page). Local verified photos cover all 402 colleges; the PDP
+  // still loads Google data on demand.
 
   return (
     <article className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
@@ -31,9 +23,9 @@ export function CollegeCard({ college }: { college: College }) {
         <div className="flex h-full items-center justify-center">
           <Building2 className="size-12 text-muted-foreground/30" />
         </div>
-        {(college.photoUrl || googleData?.photos?.[0]) && (
+        {college.photoUrl && (
           <Image
-            src={(college.photoUrl || googleData?.photos?.[0])!}
+            src={college.photoUrl}
             alt={`${college.name} campus`}
             fill
             sizes="(max-width: 768px) 100vw, 33vw"
@@ -45,13 +37,7 @@ export function CollegeCard({ college }: { college: College }) {
             }}
           />
         )}
-        {googleData?.rating && (
-          <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/70 px-2 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-            <Star className="size-3 fill-amber-400 text-amber-400" />
-            {googleData.rating.toFixed(1)}
-            <span className="text-white/60">({googleData.totalReviews.toLocaleString()})</span>
-          </div>
-        )}
+
         {college.photoUrl && college.photoCredit && (
           <a
             href={college.photoSourceUrl ?? college.photoUrl}

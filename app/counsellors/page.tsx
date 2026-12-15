@@ -22,7 +22,8 @@ export default async function CounsellorsPage() {
   }> = []
   try {
     counsellors = await prisma.counsellorProfile.findMany({
-      orderBy: [{ verified: 'desc' }, { createdAt: 'asc' }],
+      where: { verified: true },
+      orderBy: [{ createdAt: 'asc' }],
       select: {
         id: true,
         displayName: true,

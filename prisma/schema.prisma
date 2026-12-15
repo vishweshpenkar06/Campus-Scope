@@ -38,7 +38,7 @@ model College {
   sourceDate            DateTime?
   verifiedAt            DateTime?
   verifiedBy            String?
-  confidence            Float                @default(1.0)
+  confidence            Float                @default(0.5)
   photoUrl              String?
   photoCredit           String?
   photoLicense          String?
@@ -351,7 +351,7 @@ model Placement {
   sourceDate     DateTime?
   verifiedAt     DateTime?
   verifiedBy     String?
-  confidence     Float     @default(1.0)
+  confidence     Float     @default(0.5)
   college        College   @relation(fields: [collegeId], references: [id], onDelete: Cascade)
 
   @@index([collegeId, year])
@@ -391,11 +391,14 @@ model Cutoff {
   sourceDate       DateTime?
   verifiedAt       DateTime?
   verifiedBy       String?
-  confidence       Float           @default(1.0)
+  confidence       Float           @default(0.5)
   college          College         @relation(fields: [collegeId], references: [id], onDelete: Cascade)
   sourceDocument   SourceDocument? @relation(fields: [sourceDocumentId], references: [id], onDelete: SetNull)
   corrections      CorrectionRequest[]
+  hiddenAt         DateTime?
+  hiddenReason     String?
 
+  @@unique([collegeId, exam, capRound, category, categoryCode, branch, branchCode, stage, level, seatType, year])
   @@index([collegeId, branch, exam, year, category])
   @@index([exam, category, branch])
   @@index([percentile])
@@ -452,7 +455,7 @@ model CapRoundTrend {
   sourceDate      DateTime?
   verifiedAt      DateTime?
   verifiedBy      String?
-  confidence      Float     @default(1.0)
+  confidence      Float     @default(0.5)
   college         College   @relation(fields: [collegeId], references: [id], onDelete: Cascade)
 
   @@unique([collegeId, year, exam, category, branch])
@@ -476,7 +479,7 @@ model SeatMatrix {
   sourceDate    DateTime?
   verifiedAt    DateTime?
   verifiedBy    String?
-  confidence    Float     @default(1.0)
+  confidence    Float     @default(0.5)
   college       College   @relation(fields: [collegeId], references: [id], onDelete: Cascade)
 
   @@unique([collegeId, branch])

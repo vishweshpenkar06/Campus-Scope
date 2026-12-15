@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { AppShell } from '@/components/app-shell'
+import { CATEGORIES } from '@/lib/categories'
 import { PageHeader } from '@/components/page-header'
 import { ArrowDown, ArrowUp, FileDown, Loader2, Printer, X } from 'lucide-react'
 import type { PredictorResult } from '@/lib/types'
@@ -175,8 +176,8 @@ export default function OptionFormPage() {
                   onChange={(e) => setInputs((c) => ({ ...c, category: e.target.value }))}
                   className="h-11 rounded-lg border border-input bg-background px-3 text-sm"
                 >
-                  {['OPEN', 'OBC', 'SC', 'ST', 'TFWS'].map((c) => (
-                    <option key={c}>{c}</option>
+                  {CATEGORIES.map((c) => (
+                    <option key={c.code} value={c.code}>{c.label}</option>
                   ))}
                 </select>
               </label>

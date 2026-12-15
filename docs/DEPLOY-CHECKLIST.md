@@ -87,7 +87,7 @@ Existing/demo rows must show `legacy` / `0.5`, never verified.
 5. Set the custom domain and update `NEXT_PUBLIC_SITE_URL` if it changed; redeploy.
 
 `vercel.json` schedules `/api/cron/sync-cutoffs` daily. Vercel sends
-`Authorization: Bearer $CRON_SECRET`; keep `CRON_SECRET` set or the route returns 402.
+`Authorization: Bearer $CRON_SECRET`; keep `CRON_SECRET` set or the route returns 403.
 
 ## 6. Post-deploy smoke test
 
@@ -119,7 +119,7 @@ Security checks:
 
 - `/admin/*` and `/api/admin/*` reject non-admin sessions.
 - `/api/leads` rate-limits at 5/min per IP.
-- `/api/cron/sync-cutoffs` returns 402 without the bearer secret.
+- `/api/cron/sync-cutoffs` returns 403 without the bearer secret.
 - Response headers include CSP, HSTS, `X-Content-Type-Options`.
 
 ## 7. Cron and ingestion

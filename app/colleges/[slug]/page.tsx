@@ -134,7 +134,7 @@ export default async function ProgrammaticCollegePage({
       <main className="mx-auto max-w-6xl px-5 py-10 pb-28 lg:px-8">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(collegeJsonLd(college)) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(collegeJsonLd(college)).replace(/</g, '\\u003c') }}
         />
 
         <nav className="text-xs text-muted-foreground">

@@ -206,7 +206,7 @@ export async function rebuildTrends(prisma: PrismaClient): Promise<number> {
       MIN("sourceUrl") AS "sourceUrl",
       MAX("sourceDate") AS "sourceDate"
     FROM "Cutoff"
-    WHERE "category" NOT IN ('MINORITY')
+    WHERE "hiddenAt" IS NULL
     GROUP BY "collegeId", "branch", "category", "year", "exam"
   `
 

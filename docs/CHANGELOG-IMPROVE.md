@@ -328,7 +328,42 @@ revive-gated-or-delete at its gate; monetization after pilot.
 
 Verification: `pnpm verify` green, `pnpm build` green, browser-checked light+dark.
 
-Verification: `pnpm verify` green (66 tests + 4 selfchecks), `pnpm build` green.
+## IMP 3.0 — Waves 3, 5–9 (data, notifications, SEO, ops, privacy)
+
+- **Schema v2 (partial)**: `confidence` defaults 1.0→0.5 on College/Placement/Cutoff/
+  Trend/SeatMatrix; `Cutoff.hiddenAt/hiddenReason` + `@@unique` over the full identity
+  key with a dedupe migration (`20261215000000_imp3_schema_v2`); `publishedWhere()`
+  excludes hidden rows; `rebuildTrends` includes MINORITY and skips hidden rows.
+- **Probability honesty**: spot chance is now `null` when spot data is missing or
+  non-monotonic (was fabricated as `round3 × 1.05`); probability API returns
+  `spot: null`; tests updated to the new contract.
+- **Alerts honesty**: signed HMAC unsubscribe tokens (`lib/alert-token.ts`) — unsubscribe
+  requires possession proof via POST token or the emailed GET link; invalid links 403.
+  Cron digest honors each subscription's `types`, caps fan-out at 500, and reports
+  WhatsApp as `whatsappPending` instead of fake "queued"; UI copy admits WhatsApp
+  sending is not live yet and gains a working unsubscribe button.
+- **Counsellor gating**: directory and profiles list verified counsellors only;
+  leads to unverified counsellors are rejected 403.
+- **Community gate**: forum/mentor/peer-connect write routes return 403 until
+  verified-senior onboarding and moderation ship (reads unaffected).
+- **SEO**: sitemap pruned from ~20.5k spam URLs to canonical pages only
+  (empty-state `/compare`/`/shortlist` dropped), real `lastModified` from each
+  college's newest verified source date; metadata layouts added for the 7 client
+  tool pages; JSON-LD `<` escape fixed on the colleges page.
+- **Perf**: PDP page query bounded + verified-only (mirrors API), per-card Google
+  Places fetches deleted (12/page → 0), CommuteChecker/CampusMap lazy-loaded,
+  image formats avif/webp + cache TTL.
+- **i18n**: Noto Sans Devanagari fallback font wired into the sans stack
+  (DM Sans has no Devanagari subset).
+- **Ops**: real Dependabot config (previous file was a workflow — never opened PRs),
+  `.nvmrc` → 22 (matches CI), `cron/ingest` + `cron/retention` scheduled,
+  deploy-checklist 402→403 drift fixed, `docs/SECURITY.md` expanded to a real policy.
+- **Privacy/DPDP core**: `GET /api/user/export` + `DELETE /api/user/delete`
+  (signed-in, no-store), weekly retention cron (resolved leads 90d, feedback 1y),
+  privacy page rewritten from the actual data map (purposes, processors, retention,
+  children, grievance contact) without overclaiming compliance.
+
+Verification: `pnpm verify` green, `pnpm build` green, browser-checked.
 
 ## Final verification
 

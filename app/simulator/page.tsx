@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { AppShell } from '@/components/app-shell'
+import { CATEGORIES } from '@/lib/categories'
 import { PageHeader } from '@/components/page-header'
 import { Reorder, motion } from 'framer-motion'
 import { findOrderWarnings, simulateAllotment, type SimulatorChoice } from '@/lib/simulator'
@@ -67,7 +68,7 @@ export default function SimulatorPage() {
             <label className="grid gap-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">
               Category
               <select aria-label="Select category" value={category} onChange={(e) => setCategory(e.target.value)} className="h-11 rounded-lg border border-input bg-background px-3 text-sm font-normal normal-case">
-                {['OPEN', 'OBC', 'SC', 'ST', 'TFWS'].map((c) => <option key={c}>{c}</option>)}
+                {CATEGORIES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
               </select>
             </label>
             <label className="grid grow gap-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground sm:grow-0">

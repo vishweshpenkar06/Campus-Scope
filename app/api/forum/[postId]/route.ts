@@ -42,6 +42,13 @@ export async function GET(_: Request, { params }: { params: Promise<{ postId: st
 const commentSchema = z.object({ content: z.string().trim().min(3).max(1000) })
 
 export async function POST(request: Request, { params }: { params: Promise<{ postId: string }> }) {
+
+  // IMP3.0 Wave 6 gate: community writes stay closed until verified-senior
+  // onboarding + moderation ship. Reads keep working; nothing here is reachable
+  // from the PDP UI in the meantime. Set ENABLE_COMMUNITY_WRITES=true to reopen.
+  if (process.env.ENABLE_COMMUNITY_WRITES !== 'true') {
+    return Response.json({ error: 'Community features launch soon — posting is disabled for now.' }, { status: 403 })
+  }
   const session = await auth()
   if (!session?.user?.id) return errorResponse('Sign in to reply', 401)
 

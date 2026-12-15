@@ -24,18 +24,18 @@ describe('probability model', () => {
     const chances = roundChances(94.4, cutoffs)
     expect(chances.round1).toBeLessThanOrEqual(chances.round2)
     expect(chances.round2).toBeLessThanOrEqual(chances.round3)
-    expect(chances.round3).toBeLessThan(chances.spot)
+    expect(chances.spot).not.toBeNull()
+    expect(chances.round3).toBeLessThan(chances.spot as number)
   })
 
-  test('missing spot round is extrapolated, not dropped', () => {
+  test('missing spot round stays null — never fabricated (IMP3.0)', () => {
     const chances = roundChances(94.4, { ...cutoffs, spotRoundCutoff: null })
-    expect(Number.isFinite(chances.spot)).toBe(true)
-    expect(chances.spot).toBeGreaterThan(chances.round3)
+    expect(chances.spot).toBeNull()
   })
 
-  test('a non-monotonic source spot cutoff is discarded', () => {
+  test('a non-monotonic source spot cutoff is discarded to null', () => {
     const chances = roundChances(94.4, { ...cutoffs, spotRoundCutoff: 99 })
-    expect(chances.spot).toBeGreaterThan(chances.round3)
+    expect(chances.spot).toBeNull()
   })
 
   test('other-than-home quota is penalised', () => {
@@ -53,6 +53,7 @@ describe('probability model', () => {
     for (const percentile of [0, 25, 50, 75, 100]) {
       const chances = roundChances(percentile, cutoffs)
       for (const value of Object.values(chances)) {
+        if (value === null) continue
         expect(value).toBeGreaterThanOrEqual(0)
         expect(value).toBeLessThanOrEqual(1)
       }

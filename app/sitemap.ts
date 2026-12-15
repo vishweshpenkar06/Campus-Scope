@@ -2,19 +2,19 @@ import type { MetadataRoute } from 'next'
 import { prisma } from '@/lib/prisma'
 import { demoColleges } from '@/lib/demo-data'
 import { SITE_URL, collegeSlug } from '@/lib/seo'
-import { BRANCHES } from '@/lib/branches'
 import { GUIDES } from '@/lib/content/guides'
 
+// IMP3.0 Wave 7: honest sitemap — canonical college pages only (no
+// branch×category query spam), real lastModified from each college's newest
+// source document. Empty-state routes (/compare, /shortlist) excluded.
 const STATIC_PATHS = [
   '',
   '/explore',
   '/predictor',
   '/simulator',
-  '/compare',
   '/documents',
   '/option-form',
   '/spot-rounds',
-  '/shortlist',
   '/counsellors',
   '/alerts',
   '/guides',
@@ -25,18 +25,25 @@ const STATIC_PATHS = [
   '/terms',
 ]
 
-const CATEGORIES = ['OPEN', 'OBC', 'SC', 'ST']
-
 export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let colleges: Array<{ id: number; name: string }> = []
+  const freshness = new Map<number, Date>()
   try {
     if (!process.env.DATABASE_URL) throw new Error('no database configured')
     colleges = await prisma.college.findMany({
       select: { id: true, name: true },
       orderBy: { id: 'asc' },
     })
+    const latest = await prisma.cutoff.groupBy({
+      by: ['collegeId'],
+      _max: { sourceDate: true },
+      where: { verifiedAt: { not: null } },
+    })
+    for (const row of latest) {
+      if (row._max.sourceDate) freshness.set(row.collegeId, row._max.sourceDate)
+    }
   } catch {
     colleges = demoColleges.map((college) => ({ id: college.id, name: college.name }))
   }
@@ -58,30 +65,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly' as const,
       priority: path === '' ? 1 : 0.7,
     })),
-    ...colleges.flatMap((college) => {
-      const base = `${SITE_URL}/colleges/${collegeSlug(college.id, college.name)}`
-      return [
-        {
-          url: base,
-          lastModified: now,
-          changeFrequency: 'weekly' as const,
-          priority: 0.8,
-        },
-        ...BRANCHES.flatMap((branch) => [
-          {
-            url: `${base}?branch=${encodeURIComponent(branch)}`,
-            lastModified: now,
-            changeFrequency: 'monthly' as const,
-            priority: 0.5,
-          },
-          ...CATEGORIES.map((category) => ({
-            url: `${base}?branch=${encodeURIComponent(branch)}&category=${category}`,
-            lastModified: now,
-            changeFrequency: 'monthly' as const,
-            priority: 0.4,
-          })),
-        ]),
-      ]
-    }),
+    ...colleges.map((college) => ({
+      url: `${SITE_URL}/colleges/${collegeSlug(college.id, college.name)}`,
+      lastModified: freshness.get(college.id) ?? now,
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    })),
   ]
 }

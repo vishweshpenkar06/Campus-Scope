@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-dm-sans), 'DM Sans', sans-serif;
+  --font-sans: var(--font-dm-sans), var(--font-devanagari), 'DM Sans', sans-serif;
   --font-serif: var(--font-newsreader), 'Newsreader', Georgia, serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);

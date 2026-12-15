@@ -1,6 +1,7 @@
 import { AppShell } from '@/components/app-shell'
 import { CollegeDetail } from '@/components/college-detail'
 import { prisma } from '@/lib/prisma'
+import { publishedWhere } from '@/lib/data/provenance'
 import { collegeIdSchema } from '@/lib/validation'
 import type { CollegeDetail as Detail } from '@/lib/types'
 
@@ -17,8 +18,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           courses: { orderBy: { name: 'asc' } },
           placements: { orderBy: { year: 'desc' } },
           reviews: { orderBy: { createdAt: 'desc' } },
-          cutoffs: { orderBy: { percentile: 'desc' } },
-          capRoundTrends: { orderBy: [{ year: 'desc' }, { branch: 'asc' }] },
+          cutoffs: { where: publishedWhere(), orderBy: { percentile: 'desc' }, take: 2000 },
+          capRoundTrends: { where: publishedWhere(), orderBy: [{ year: 'desc' }, { branch: 'asc' }], take: 500 },
           seatMatrices: { orderBy: { branch: 'asc' } },
           campusInsights: { orderBy: { createdAt: 'desc' } },
         },

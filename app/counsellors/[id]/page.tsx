@@ -27,7 +27,7 @@ export default async function CounsellorPage({ params }: { params: Promise<{ id:
     counsellor = null
   }
 
-  if (!counsellor) notFound()
+  if (!counsellor || !counsellor.verified) notFound()
 
   return (
     <AppShell>

@@ -40,6 +40,7 @@ export function publishedWhere(): Record<string, unknown> {
       { verifiedAt: { not: null } },
       { sourceUrl: { not: null } },
       { NOT: { sourceUrl: '' } },
+      { hiddenAt: null },
     ],
   }
 }

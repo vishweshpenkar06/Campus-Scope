@@ -1,8 +1,10 @@
-import { DM_Sans, Newsreader } from 'next/font/google'
+import { DM_Sans, Newsreader, Noto_Sans_Devanagari } from 'next/font/google'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans' })
+// DM Sans has no Devanagari subset; Noto covers Marathi glyphs via fallback.
+const notoDevanagari = Noto_Sans_Devanagari({ subsets: ['devanagari'], variable: '--font-devanagari' })
 const newsreader = Newsreader({ subsets: ['latin'], variable: '--font-newsreader' })
 
 export const metadata: Metadata = {
@@ -55,7 +57,7 @@ export default function RootLayout({
 }>) {
   return (
       <html lang="en" className="bg-background">
-        <body className={`${dmSans.variable} ${newsreader.variable} font-sans antialiased`}>
+        <body className={`${dmSans.variable} ${notoDevanagari.variable} ${newsreader.variable} font-sans antialiased`}>
         {children}
       </body>
     </html>

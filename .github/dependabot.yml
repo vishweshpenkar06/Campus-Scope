@@ -1,9 +1,23 @@
-name: Dependabot
-on: schedule:
-  - cron: '0 0 * * 0'
-jobs:
-  dependabot:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dependabot/fetch-metadata@v2
+# Dependabot config (IMP3.0 Wave 8). The previous file was a workflow
+# definition, so Dependabot never opened update PRs.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    groups:
+      minor-and-patch:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5

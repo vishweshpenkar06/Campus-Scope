@@ -80,7 +80,7 @@ export async function POST(request: Request) {
           round1: Math.round(chances.round1 * 100),
           round2: Math.round(chances.round2 * 100),
           round3: Math.round(chances.round3 * 100),
-          spot: Math.round(chances.spot * 100),
+          spot: chances.spot === null ? null : Math.round(chances.spot * 100),
         },
         summary: `${Math.round(best.probability * 100)}% Allotment Chance in ${best.roundLabel}`,
       }

@@ -6,6 +6,13 @@ import { errorResponse } from '@/lib/validation'
 const voteSchema = z.object({ postId: z.coerce.number().int().positive() })
 
 export async function POST(request: Request) {
+
+  // IMP3.0 Wave 6 gate: community writes stay closed until verified-senior
+  // onboarding + moderation ship. Reads keep working; nothing here is reachable
+  // from the PDP UI in the meantime. Set ENABLE_COMMUNITY_WRITES=true to reopen.
+  if (process.env.ENABLE_COMMUNITY_WRITES !== 'true') {
+    return Response.json({ error: 'Community features launch soon — posting is disabled for now.' }, { status: 403 })
+  }
   const session = await auth()
   if (!session?.user?.id) return errorResponse('Sign in to upvote', 401)
   const userId = session.user.id

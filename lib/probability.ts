@@ -37,7 +37,7 @@ export function roundChances(
   cutoffs: RoundCutoffs,
   homeUniversity = true,
   options: ProbabilityOptions = {}
-): { round1: number; round2: number; round3: number; spot: number } {
+): { round1: number; round2: number; round3: number; spot: number | null } {
   const penalty = options.otherThanHomePenalty ?? OTHER_THAN_HOME_PENALTY
   const spread = options.spread ?? PROBABILITY_SPREAD
   const effective = homeUniversity ? percentile : percentile - penalty
@@ -47,9 +47,11 @@ export function roundChances(
     round3: clearChance(effective, cutoffs.round3Cutoff, spread),
     spot: cutoffs.spotRoundCutoff === null ? null : clearChance(effective, cutoffs.spotRoundCutoff, spread),
   }
-  // rounds only get easier as vacancies roll down — enforce monotonic non-decreasing chances
+  // rounds only get easier as vacancies roll down — enforce monotonic non-decreasing chances.
+  // IMP3.0: no spot fabrication — missing/non-monotonic spot data stays null
+  // (previously invented as round3 * 1.05 and presented as a real chance).
   if (raw.spot !== null && raw.spot < raw.round3) raw.spot = null
-  return { ...raw, spot: raw.spot ?? Math.min(0.99, raw.round3 * 1.05) }
+  return { ...raw, spot: raw.spot }
 }
 
 const ROUND_LABELS: [keyof ReturnType<typeof roundChances>, string][] = [

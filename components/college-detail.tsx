@@ -2,17 +2,20 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Image from 'next/image'
+import dynamic from 'next/dynamic'
 import { MapPin, Star, GitCompareArrows, RotateCcw, Home, ExternalLink, Phone, X } from 'lucide-react'
 import { useCompare } from './compare-context'
 import { formatINR, formatPackage, formatRating, formatROI, parseFacilities } from '@/lib/format'
 import { RoiBadge } from './roi-badge'
 import { ShareActions } from './share-actions'
 import { FinancialCard } from './financial-card'
-import { CommuteChecker } from './commute-checker'
 import { CapRoundTrends } from './cap-round-trends'
 import { SeatMatrix } from './seat-matrix'
 import { CampusInsights } from './campus-insights'
-import { CampusMap } from './campus-map'
+// IMP3.0 Wave 8: heavy tab-only widgets load on demand instead of bloating
+// the PDP's initial bundle.
+const CommuteChecker = dynamic(() => import('./commute-checker').then((m) => m.CommuteChecker), { ssr: false })
+const CampusMap = dynamic(() => import('./campus-map').then((m) => m.CampusMap), { ssr: false })
 import { SaveCollegeButton } from './save-college-button'
 import { SourceBadge } from './data/SourceBadge'
 import { FreshnessWarning } from './data/FreshnessWarning'

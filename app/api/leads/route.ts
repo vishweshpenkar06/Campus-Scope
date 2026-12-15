@@ -40,6 +40,10 @@ export async function POST(request: Request) {
       })
       .catch(() => null)
     if (!counsellor) return Response.json({ error: 'Counsellor not found' }, { status: 404 })
+    // Only verified counsellors may receive student contact details (IMP3.0 Wave 6).
+    if (!counsellor.verified) {
+      return Response.json({ error: 'This counsellor is not verified yet.' }, { status: 403 })
+    }
   }
 
   const session = await auth().catch(() => null)

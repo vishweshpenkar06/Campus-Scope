@@ -29,8 +29,15 @@ export function AlertPreferences() {
       })
       const body = await response.json()
       if (!response.ok) throw new Error(body.error ?? 'Could not save preferences.')
+      if (body.unsubscribeToken) {
+        try { localStorage.setItem('campusscope-alert-token', body.unsubscribeToken) } catch { /* private mode */ }
+      }
       setState('done')
-      setMessage(channel === 'email' ? 'You will get updates by email.' : 'You will get updates on WhatsApp.')
+      setMessage(
+        channel === 'email'
+          ? 'You will get updates by email.'
+          : 'Saved — WhatsApp sending is not live yet. Choose Email for delivery today.'
+      )
     } catch (cause) {
       setState('error')
       setMessage(cause instanceof Error ? cause.message : 'Could not save preferences.')
@@ -48,9 +55,32 @@ export function AlertPreferences() {
       </p>
 
       {state === 'done' ? (
-        <p className="mt-4 flex items-center gap-2 rounded-lg border border-success/40 bg-success/10 p-3 text-sm text-emerald-800">
-          <Check className="size-4" /> {message}
-        </p>
+        <div className="mt-4">
+          <p className="flex items-center gap-2 rounded-lg border border-success/40 bg-success/10 p-3 text-sm text-success">
+            <Check className="size-4" /> {message}
+          </p>
+          <button
+            type="button"
+            className="mt-3 text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            onClick={async () => {
+              let token: string | null = null
+              try { token = localStorage.getItem('campusscope-alert-token') } catch { /* ignore */ }
+              const response = await fetch('/api/alerts', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ identifier, channel, types, action: 'unsubscribe', token }),
+              })
+              if (response.ok) {
+                try { localStorage.removeItem('campusscope-alert-token') } catch { /* ignore */ }
+                setState('idle'); setMessage('Unsubscribed from alerts.'); setConsent(false)
+              } else {
+                setMessage('Could not unsubscribe here — use the signed link in your alert email.')
+              }
+            }}
+          >
+            Unsubscribe {identifier || 'this address'}
+          </button>
+        </div>
       ) : (
         <form onSubmit={submit} className="mt-4 grid gap-3">
           <div className="grid gap-2 sm:grid-cols-2">

@@ -29,6 +29,8 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 60 * 60 * 24,
     remotePatterns: [
       { protocol: 'https', hostname: 'places.googleapis.com' },
       { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
