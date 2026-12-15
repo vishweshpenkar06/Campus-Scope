@@ -48,6 +48,9 @@ jobs:
       AUTH_SECRET: ci-only-secret
       ADMIN_EMAILS: admin@campusscope.test
       PLAYWRIGHT_WEB_COMMAND: pnpm exec next start -p 3100
+      # e2e seeds the labelled legacy demo dataset; allow it past the
+      # production verified-only gate (never set in real production).
+      ALLOW_UNVERIFIED_DEMO: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

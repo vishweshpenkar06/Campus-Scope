@@ -64,7 +64,9 @@ export function WordReveal({ text, className }: { text: string; className?: stri
   const words = text.split(' ')
   if (reduce) return <span className={className}>{text}</span>
   return (
-    <span className={className} aria-label={text}>
+    <span className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
       {words.map((word, index) => (
         <span key={`${word}-${index}`} className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom" aria-hidden="true">
           <motion.span
@@ -78,6 +80,7 @@ export function WordReveal({ text, className }: { text: string; className?: stri
           </motion.span>
         </span>
       ))}
+      </span>
     </span>
   )
 }

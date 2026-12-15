@@ -35,6 +35,10 @@ export function isVerified(row: { verifiedAt: Date | null; sourceUrl: string | n
 // and e2e stay runnable; responses still disclose unverified counts.
 export function publishedWhere(): Record<string, unknown> {
   if (process.env.NODE_ENV !== 'production') return {}
+  // Explicit escape hatch for seeded-demo environments (CI e2e runs the
+  // production build against the labelled legacy seed). Never set in real
+  // production: demo rows are unverified by design and must not rank.
+  if (process.env.ALLOW_UNVERIFIED_DEMO === '1') return {}
   return {
     AND: [
       { verifiedAt: { not: null } },

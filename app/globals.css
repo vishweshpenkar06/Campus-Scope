@@ -59,7 +59,7 @@
   --card-foreground: oklch(0.21 0.025 52);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.17 0.015 55);
-  --primary: oklch(0.54 0.135 48);
+  --primary: oklch(0.5 0.14 48);
   --primary-foreground: oklch(0.985 0.012 82);
   --secondary: oklch(0.97 0.006 80);
   --secondary-foreground: oklch(0.21 0.02 52);
@@ -70,9 +70,9 @@
   --destructive: oklch(0.52 0.22 27.325);
   /* Semantic status (IMP3.0 Wave 0): Safe / caution / Reach — replaces raw
      emerald/amber/red pastels so dark mode stays coherent. */
-  --success: oklch(0.5 0.13 155);
-  --warning: oklch(0.6 0.14 70);
-  --reach: oklch(0.52 0.18 25);
+  --success: oklch(0.42 0.12 155);
+  --warning: oklch(0.45 0.13 65);
+  --reach: oklch(0.45 0.17 25);
   --border: oklch(0.92 0.014 80);
   --input: oklch(0.92 0.014 80);
   --ring: oklch(0.62 0.12 52);
@@ -109,9 +109,9 @@
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --success: oklch(0.74 0.13 155);
-  --warning: oklch(0.8 0.13 75);
-  --reach: oklch(0.72 0.15 30);
+  --success: oklch(0.78 0.13 155);
+  --warning: oklch(0.84 0.13 75);
+  --reach: oklch(0.75 0.15 30);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.7 0.1 55);
@@ -148,9 +148,9 @@
     --accent: oklch(0.269 0 0);
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.704 0.191 22.216);
-    --success: oklch(0.74 0.13 155);
-    --warning: oklch(0.8 0.13 75);
-    --reach: oklch(0.72 0.15 30);
+    --success: oklch(0.78 0.13 155);
+    --warning: oklch(0.84 0.13 75);
+    --reach: oklch(0.75 0.15 30);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
     --ring: oklch(0.556 0 0);
