@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { GraduationCap, ArrowRight, ArrowLeft, X, Loader2 } from 'lucide-react'
 import type { OnboardingState } from '@/lib/types'
 import { BRANCHES } from '@/lib/branches'
@@ -32,6 +32,8 @@ export function OnboardingModal({ onComplete }: { onComplete: (state: Onboarding
   const [category, setCategory] = useState('OPEN')
   const [branch, setBranch] = useState('All Branches')
   const [loading, setLoading] = useState(false)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null)
 
   function selectExam(e: 'JEE' | 'CET') {
     setExam(e)
@@ -64,9 +66,33 @@ export function OnboardingModal({ onComplete }: { onComplete: (state: Onboarding
     onComplete(state)
   }
 
+  const skipRef = useRef(skip)
+  skipRef.current = skip
+
+  useEffect(() => {
+    previouslyFocusedRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    dialogRef.current?.focus()
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') skipRef.current()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      if (previouslyFocusedRef.current?.isConnected) previouslyFocusedRef.current.focus()
+    }
+  }, [])
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-      <div className="relative w-full max-w-md rounded-2xl border border-border bg-background p-8 shadow-2xl">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Welcome to CampusScope"
+        tabIndex={-1}
+        className="relative w-full max-w-md rounded-2xl border border-border bg-background p-8 shadow-2xl outline-none"
+      >
         <button
           onClick={skip}
           className="absolute right-4 top-4 text-muted-foreground transition hover:text-foreground"

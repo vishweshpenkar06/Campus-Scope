@@ -5,7 +5,7 @@ export function CitationCard({ citation }: { citation: Citation }) {
   return (
     <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2">
       {citation.verified ? (
-        <BadgeCheck className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+        <BadgeCheck className="mt-0.5 size-4 shrink-0 text-success" />
       ) : (
         <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
       )}

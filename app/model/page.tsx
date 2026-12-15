@@ -57,7 +57,7 @@ export default function ModelPage() {
         </section>
 
         <section className="mt-8 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
+          <div className="rounded-xl border border-success/40 bg-success/10 p-5">
             <h2 className="font-serif text-xl font-semibold text-emerald-900">What it uses</h2>
             <ul className="mt-3 grid gap-2 text-sm leading-6 text-emerald-900">
               <li>Verified cutoff rows with source URL, page, year, round, and category.</li>
@@ -66,9 +66,9 @@ export default function ModelPage() {
               <li>Sample size from historical trend rows.</li>
             </ul>
           </div>
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-5">
-            <h2 className="font-serif text-xl font-semibold text-amber-900">What it cannot do</h2>
-            <ul className="mt-3 grid gap-2 text-sm leading-6 text-amber-900">
+          <div className="rounded-xl border border-warning/40 bg-warning/10 p-5">
+            <h2 className="font-serif text-xl font-semibold text-warning">What it cannot do</h2>
+            <ul className="mt-3 grid gap-2 text-sm leading-6 text-warning">
               <li>It cannot predict next year’s cutoff; carry-forward MAE is about 12 points.</li>
               <li>It cannot account for seat matrix changes, document verification, or spot notices.</li>
               <li>It does not decide eligibility or allotment.</li>

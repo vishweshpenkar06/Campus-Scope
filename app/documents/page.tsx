@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { AppShell } from '@/components/app-shell'
+import { PageHeader } from '@/components/page-header'
 import { CalendarClock, CheckCircle2, Circle, FileWarning } from 'lucide-react'
 import type { DeadlineRecord } from '@/lib/types'
 
@@ -109,12 +110,16 @@ export default function DocumentsPage() {
   return (
     <AppShell>
       <main className="mx-auto max-w-4xl px-5 py-10 pb-28">
-        <p className="eyebrow">E-scrutiny preparation</p>
-        <h1 className="mt-2 text-4xl font-bold tracking-tight">Document Readiness Calculator</h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          Tick off what you already hold and see exactly what&apos;s missing before scrutiny or
-          physical reporting. Your progress is saved on this device.
-        </p>
+        <PageHeader
+          eyebrow="E-scrutiny preparation"
+          title="Document Readiness Calculator"
+          lede={
+            <>
+              Tick off what you already hold and see exactly what&apos;s missing before scrutiny or
+              physical reporting. Your progress is saved on this device.
+            </>
+          }
+        />
 
         <div className="mt-6 grid gap-3 sm:grid-cols-[auto_1fr] sm:items-center">
           <label className="grid gap-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">
@@ -146,12 +151,12 @@ export default function DocumentsPage() {
           </div>
           <div className="mt-2 h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={doneCount} aria-valuemin={0} aria-valuemax={docs.length}>
             <div
-              className={`h-full rounded-full transition-all ${doneCount === docs.length ? 'bg-green-500' : 'bg-primary'}`}
+              className={`h-full rounded-full transition-all ${doneCount === docs.length ? 'bg-success/100' : 'bg-primary'}`}
               style={{ width: `${(doneCount / docs.length) * 100}%` }}
             />
           </div>
           {doneCount === docs.length ? (
-            <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-green-700">
+            <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-success">
               <CheckCircle2 className="size-4" /> All documents ready — you can report without gaps.
             </p>
           ) : (
@@ -168,18 +173,18 @@ export default function DocumentsPage() {
             return (
               <li key={doc.name}>
                 <label
-                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${
-                    done ? 'border-green-300 bg-green-50/50' : 'border-border bg-card hover:border-primary/40'
+                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 ${
+                    done ? 'border-green-300 bg-success/10/50' : 'border-border bg-card hover:border-primary/40'
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={done}
                     onChange={(e) => setChecked((cur) => ({ ...cur, [doc.name]: e.target.checked }))}
-                    className="sr-only"
+                    className="sr-only peer"
                   />
                   {done ? (
-                    <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-green-600" aria-hidden />
+                    <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
                   ) : (
                     <Circle className="mt-0.5 size-5 shrink-0 text-muted-foreground/40" aria-hidden />
                   )}
@@ -187,7 +192,7 @@ export default function DocumentsPage() {
                     <span className={`block text-sm font-medium ${done ? 'line-through decoration-green-600/40' : ''}`}>
                       {doc.name}
                     </span>
-                    {doc.note && <span className="mt-0.5 block text-xs text-amber-700">{doc.note}</span>}
+                    {doc.note && <span className="mt-0.5 block text-xs text-warning">{doc.note}</span>}
                   </span>
                 </label>
               </li>

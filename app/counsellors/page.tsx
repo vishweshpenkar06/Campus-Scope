@@ -62,7 +62,7 @@ export default async function CounsellorsPage() {
                     {counsellor.displayName}
                   </h2>
                   {counsellor.verified && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-success/40 bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">
                       <BadgeCheck className="size-3" /> Verified
                     </span>
                   )}

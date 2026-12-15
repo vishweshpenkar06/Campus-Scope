@@ -7,10 +7,10 @@ import type { DeadlineRecord } from '@/lib/types'
 
 const categoryColors: Record<string, string> = {
   Registration: 'bg-primary/10 text-primary',
-  'Merit List': 'bg-amber-100 text-amber-700',
+  'Merit List': 'bg-warning/15 text-warning',
   'Option Form': 'bg-purple-100 text-purple-700',
-  CAP: 'bg-green-100 text-green-700',
-  'Spot Round': 'bg-red-100 text-red-700',
+  CAP: 'bg-success/15 text-success',
+  'Spot Round': 'bg-reach/15 text-reach',
 }
 
 export function DeadlineBanner() {

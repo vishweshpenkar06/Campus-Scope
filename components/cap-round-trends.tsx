@@ -12,7 +12,7 @@ function Bar({ label, value, highlight }: { label: string; value: number | null;
       <span className="w-10 shrink-0 text-[10px] font-semibold uppercase text-muted-foreground">{label}</span>
       <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
         <div
-          className={`h-full rounded-full ${highlight ? 'bg-emerald-500' : 'bg-primary/70'}`}
+          className={`h-full rounded-full ${highlight ? 'bg-success/100' : 'bg-primary/70'}`}
           style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
         />
       </div>
@@ -65,7 +65,7 @@ export function CapRoundTrends({ trends }: { trends: CapRoundTrendRecord[] }) {
             const drop = t.round1Cutoff - (t.spotRoundCutoff ?? t.round3Cutoff)
             const opportunity = drop >= 1.5
             return (
-              <div key={t.id} className={`rounded-xl border p-5 ${opportunity ? 'border-emerald-300 bg-emerald-50/40' : 'border-border bg-card'}`}>
+              <div key={t.id} className={`rounded-xl border p-5 ${opportunity ? 'border-emerald-300 bg-success/10/40' : 'border-border bg-card'}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[.14em] text-muted-foreground">{t.year}</p>
@@ -73,7 +73,7 @@ export function CapRoundTrends({ trends }: { trends: CapRoundTrendRecord[] }) {
                     <p className="mt-0.5 text-xs text-muted-foreground">{t.exam} · {t.category}</p>
                   </div>
                   {opportunity && (
-                    <span className="flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-[11px] font-bold text-emerald-700">
+                    <span className="flex shrink-0 items-center gap-1 rounded-full bg-success/15 px-2 py-1 text-[11px] font-bold text-success">
                       <TrendingDown className="size-3" /> −{drop.toFixed(1)} by spot
                     </span>
                   )}

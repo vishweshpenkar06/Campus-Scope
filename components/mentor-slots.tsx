@@ -61,7 +61,7 @@ export function MentorSlots({ collegeId }: { collegeId: number }) {
       </p>
 
       {bookedId !== null && (
-        <div className="mt-4 rounded-lg bg-green-50 p-4 text-sm font-medium text-green-700">
+        <div className="mt-4 rounded-lg bg-success/10 p-4 text-sm font-medium text-success">
           <CheckCircle2 className="mr-1 inline size-4" /> Booked! The mentor has been notified — check your notifications for details.
         </div>
       )}

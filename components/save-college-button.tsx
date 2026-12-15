@@ -51,7 +51,7 @@ export function SaveCollegeButton({
 
   if (state === 'saved' || state === 'local')
     return (
-      <span className="inline-flex items-center gap-2 rounded-lg border border-green-300 bg-green-50 px-4 py-2.5 text-sm font-semibold text-green-700">
+      <span className="inline-flex items-center gap-2 rounded-lg border border-green-300 bg-success/10 px-4 py-2.5 text-sm font-semibold text-success">
         <Check className="size-4" />
         {state === 'saved' ? 'Saved' : 'Saved on this device'} —{' '}
         <Link href="/shortlist" className="underline underline-offset-4">

@@ -22,7 +22,7 @@ export function ShareActions({ college }: { college: Detail }) {
         href={`https://wa.me/?text=${encodeURIComponent(summary)}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 rounded-lg border border-green-300 bg-green-50 px-4 py-2.5 text-sm font-semibold text-green-700 transition hover:bg-green-100"
+        className="inline-flex items-center gap-2 rounded-lg border border-green-300 bg-success/10 px-4 py-2.5 text-sm font-semibold text-success transition hover:bg-success/15"
       >
         <MessageCircle className="size-4" />
         Share via WhatsApp

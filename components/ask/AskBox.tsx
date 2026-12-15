@@ -131,7 +131,7 @@ export function AskBox({ compact = false }: { compact?: boolean }) {
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-reach/10 px-3 py-2 text-sm text-reach">
           {error}
         </p>
       )}
@@ -195,7 +195,7 @@ function ResultCard({ row }: { row: ResultRow }) {
         <p className="truncate text-sm font-semibold">
           {row.college ?? row.title ?? 'Result'}
           {row.verified === false && (
-            <span className="ml-2 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
+            <span className="ml-2 rounded-full bg-warning/15 px-1.5 py-0.5 text-[10px] font-semibold text-warning">
               unverified
             </span>
           )}
@@ -219,10 +219,10 @@ function ResultCard({ row }: { row: ResultRow }) {
           <span
             className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
               row.classification === 'Safe'
-                ? 'bg-emerald-100 text-emerald-700'
+                ? 'bg-success/15 text-success'
                 : row.classification === 'Target'
-                  ? 'bg-amber-100 text-amber-700'
-                  : 'bg-red-100 text-red-700'
+                  ? 'bg-warning/15 text-warning'
+                  : 'bg-reach/15 text-reach'
             }`}
           >
             {row.classification}

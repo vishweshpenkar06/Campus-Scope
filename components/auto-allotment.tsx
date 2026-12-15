@@ -132,24 +132,24 @@ function Tier({
   const colors = {
     green: {
       border: 'border-green-200',
-      bg: 'bg-green-50',
-      text: 'text-green-700',
-      badge: 'bg-green-100 text-green-700',
-      headerBg: 'bg-green-50',
+      bg: 'bg-success/10',
+      text: 'text-success',
+      badge: 'bg-success/15 text-success',
+      headerBg: 'bg-success/10',
     },
     amber: {
-      border: 'border-amber-200',
-      bg: 'bg-amber-50',
-      text: 'text-amber-700',
-      badge: 'bg-amber-100 text-amber-700',
-      headerBg: 'bg-amber-50',
+      border: 'border-warning/40',
+      bg: 'bg-warning/10',
+      text: 'text-warning',
+      badge: 'bg-warning/15 text-warning',
+      headerBg: 'bg-warning/10',
     },
     red: {
       border: 'border-red-200',
-      bg: 'bg-red-50',
-      text: 'text-red-700',
-      badge: 'bg-red-100 text-red-700',
-      headerBg: 'bg-red-50',
+      bg: 'bg-reach/10',
+      text: 'text-reach',
+      badge: 'bg-reach/15 text-reach',
+      headerBg: 'bg-reach/10',
     },
   }
 

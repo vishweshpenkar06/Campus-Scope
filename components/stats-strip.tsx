@@ -16,7 +16,18 @@ export function StatsStrip() {
       .catch(() => setStats(null))
   }, [])
 
-  if (!stats) return null
+  if (!stats)
+    return (
+      <section aria-label="Data coverage" className="border-b border-foreground/10 bg-card/60">
+        <div aria-hidden="true" className="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-border/60 px-5 sm:grid-cols-4 lg:px-8">
+          {[0, 1, 2, 3].map((index) => (
+            <div key={index} className="flex items-center gap-3 bg-background px-4 py-4">
+              <div className="h-8 w-20 animate-pulse rounded bg-muted" />
+            </div>
+          ))}
+        </div>
+      </section>
+    )
 
   const items = [
     { label: 'Official cutoff rows', count: stats.cutoffs, icon: Database },

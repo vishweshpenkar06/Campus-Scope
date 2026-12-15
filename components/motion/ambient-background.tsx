@@ -67,7 +67,7 @@ export function AmbientBackground() {
             <Butterfly tone="bg-[#d97b4f]" duration={17} />
           </div>
           <div className="absolute bottom-[30%] right-[12%]">
-            <Butterfly tone="bg-amber-500" duration={22} />
+            <Butterfly tone="bg-warning/100" duration={22} />
           </div>
         </>
       )}

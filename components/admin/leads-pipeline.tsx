@@ -51,7 +51,7 @@ export function LeadsPipeline({ rows }: { rows: LeadRow[] }) {
 
   return (
     <div className="mt-6 grid gap-3">
-      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-lg border border-red-200 bg-reach/10 px-3 py-2 text-sm text-reach">{error}</p>}
       {rows.map((lead) => (
         <article key={lead.id} className="rounded-xl border border-border bg-card p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">

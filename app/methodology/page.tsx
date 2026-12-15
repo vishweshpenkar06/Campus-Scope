@@ -147,7 +147,7 @@ export default async function MethodologyPage() {
         <section className="mt-10 grid gap-4 lg:grid-cols-2">
           <div className="rounded-xl border border-border bg-card p-5">
             <h2 className="flex items-center gap-2 font-serif text-xl font-semibold">
-              <ShieldCheck className="size-5 text-emerald-600" /> What is verified
+              <ShieldCheck className="size-5 text-success" /> What is verified
             </h2>
             <ul className="mt-3 grid gap-2 text-sm leading-6 text-muted-foreground">
               <li>Cutoff percentile, rank, round, stage, level, category code, and page.</li>

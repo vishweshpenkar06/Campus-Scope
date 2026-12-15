@@ -14,7 +14,7 @@ export default function TermsPage() {
           <p><strong className="text-foreground">Data accuracy.</strong> We import official public PDFs and link every cutoff row to its source. Errors can still occur; use the feedback button to report one. We may correct, hide, or withdraw a row while it is reviewed.</p>
           <p><strong className="text-foreground">Counsellors.</strong> Counsellor listings are independent. CampusScope does not process payments or guarantee advice quality in this beta. Confirm fees, qualifications, and refund terms directly.</p>
           <p><strong className="text-foreground">Acceptable use.</strong> Do not scrape at abusive rates, attempt to bypass rate limits, upload malicious content, or use the service to misrepresent official DTE data.</p>
-          <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-800">
+          <p className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-xs leading-5 text-warning">
             These beta terms are a plain-language summary, not a legally reviewed contract.
           </p>
         </div>

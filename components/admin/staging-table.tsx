@@ -71,7 +71,7 @@ export function StagingTable({
   return (
     <div className="mt-6 grid gap-3">
       {error && (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="rounded-lg border border-red-200 bg-reach/10 px-3 py-2 text-sm text-reach">
           {error}
         </p>
       )}
@@ -172,7 +172,7 @@ export function StagingTable({
             </div>
 
             {row.reason && (
-              <p className="mt-3 flex items-start gap-1.5 text-xs leading-5 text-amber-700">
+              <p className="mt-3 flex items-start gap-1.5 text-xs leading-5 text-warning">
                 <TriangleAlert className="mt-0.5 size-3.5 shrink-0" /> {row.reason}
               </p>
             )}
@@ -186,10 +186,10 @@ export function StagingTable({
 function Status({ status }: { status: string }) {
   const tone =
     status === 'approved'
-      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+      ? 'border-success/40 bg-success/10 text-success'
       : status === 'rejected'
-        ? 'border-red-200 bg-red-50 text-red-700'
-        : 'border-amber-200 bg-amber-50 text-amber-700'
+        ? 'border-red-200 bg-reach/10 text-reach'
+        : 'border-warning/40 bg-warning/10 text-warning'
   return (
     <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold capitalize ${tone}`}>
       {status}

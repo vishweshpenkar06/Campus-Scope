@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AppShell } from '@/components/app-shell'
+import { PageHeader } from '@/components/page-header'
 import { AuthButton } from '@/components/auth-button'
 import { BellRing, ExternalLink, Loader2 } from 'lucide-react'
 
@@ -65,11 +66,11 @@ export default function SpotRoundsPage() {
   return (
     <AppShell>
       <main className="mx-auto max-w-5xl px-5 py-10 pb-28">
-        <p className="eyebrow">Live vacancies</p>
-        <h1 className="mt-2 text-4xl font-bold tracking-tight">Spot Round & Institute-Level Feed</h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          Vacant seats published after regular CAP rounds close. Deadlines are short — check back often.
-        </p>
+        <PageHeader
+          eyebrow="Live vacancies"
+          title="Spot Round & Institute-Level Feed"
+          lede="Vacant seats published after regular CAP rounds close. Deadlines are short — check back often."
+        />
 
         <div className="mt-6 flex flex-wrap gap-3">
           <input

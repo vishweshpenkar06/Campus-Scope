@@ -302,6 +302,32 @@ institutes → parent WhatsApp → reviews.
   terracotta wash; auto-scrolling campus photo marquee band added
   (`components/photo-marquee.tsx`, pauses on hover, off under reduced-motion).
 
+## IMP 3.0 — Waves 0–2 (design system, elevation, coherence)
+
+Roadmap: `IMP3.0.md` (approved). Decisions: refine terracotta/espresso; community
+revive-gated-or-delete at its gate; monetization after pilot.
+
+- **Semantic status tokens** (`--success/--warning/--reach`, light+dark) mapped in
+  `@theme`; ~180 raw emerald/green/amber/red pastel classes across 37 files swept to
+  tokens (dark-mode coherent). Global `:focus-visible` ring backstop for all controls;
+  `themeColor` → paper/espresso.
+- **`PageHeader`** (eyebrow + serif H1 + lede, scroll-revealed): documents, simulator,
+  compare, shortlist, spot-rounds, option-form unified on Generation-A headers.
+- **Explorer fixes**: double-padding removed (hosts own the container), form radius
+  `2xl→xl`, serif internal heading, card grid stagger via shared Reveal.
+- **PDP**: serif H1 + eyebrow, `lg:px-8` gutter, real tab semantics
+  (`tablist/tab/tabpanel`, arrow-key/Home/End navigation).
+- **Predictor**: full category taxonomy via new `lib/categories.ts` (13 codes, was 5 —
+  EWS/SEBC/VJ-NT/PWD/DEF users no longer silently scored as OPEN), per-row chance %
+  (`clearChance`), shared profile prefill+persist via new `lib/profile.ts`
+  (percentile typed once across tools).
+- **A11y (agent-assisted)**: documents checkbox `peer-focus-visible` ring + `has-[:focus-visible]`
+  fallback; onboarding + scholarship dialogs get `role/aria-modal`, initial focus,
+  Escape-close, focus restore.
+- **Motion parity**: `AnimatedNumber` sr-only final value; StatsStrip skeleton (no CLS).
+
+Verification: `pnpm verify` green, `pnpm build` green, browser-checked light+dark.
+
 Verification: `pnpm verify` green (66 tests + 4 selfchecks), `pnpm build` green.
 
 ## Final verification

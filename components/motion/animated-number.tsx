@@ -34,8 +34,11 @@ export function AnimatedNumber({
   }, [inView, value, duration, reduce])
 
   return (
-    <span ref={ref} className={className}>
-      {display.toLocaleString('en-IN')}
-    </span>
+    <>
+      <span ref={ref} className={className} aria-hidden="true">
+        {display.toLocaleString('en-IN')}
+      </span>
+      <span className="sr-only">{value.toLocaleString('en-IN')}</span>
+    </>
   )
 }

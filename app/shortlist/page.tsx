@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AppShell } from '@/components/app-shell'
+import { PageHeader } from '@/components/page-header'
 import { AuthButton } from '@/components/auth-button'
 import { formatINR, formatPackage, formatRating } from '@/lib/format'
 import { BookmarkCheck, Loader2, Trash2 } from 'lucide-react'
@@ -79,14 +80,13 @@ export default function ShortlistPage() {
   return (
     <AppShell>
       <main className="mx-auto max-w-7xl px-5 py-10 pb-28">
-        <p className="eyebrow">Candidate portal</p>
-        <h1 className="mt-2 text-4xl font-bold tracking-tight">My Shortlist</h1>
+        <PageHeader eyebrow="Candidate portal" title="My Shortlist" />
 
         {unauthorized ? (
           <div className="mt-8 grid gap-5">
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-5">
-              <p className="font-semibold text-amber-900">Saved on this device</p>
-              <p className="mt-1 text-sm leading-6 text-amber-800">
+            <div className="rounded-xl border border-warning/40 bg-warning/10 p-5">
+              <p className="font-semibold text-warning">Saved on this device</p>
+              <p className="mt-1 text-sm leading-6 text-warning">
                 You can research and shortlist without an account. Sign in to sync across devices
                 and keep your application status.
               </p>
@@ -109,7 +109,7 @@ export default function ShortlistPage() {
                         {item.name}
                       </Link>
                       <p className="mt-0.5 text-sm text-muted-foreground">{item.location} · {item.branch} · {item.category}</p>
-                      <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-amber-700">Local · this device only</p>
+                      <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-warning">Local · this device only</p>
                     </div>
                     <select
                       value={item.status}

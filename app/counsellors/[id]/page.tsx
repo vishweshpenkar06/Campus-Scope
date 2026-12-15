@@ -41,7 +41,7 @@ export default async function CounsellorPage({ params }: { params: Promise<{ id:
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="font-serif text-4xl font-semibold tracking-tight">{counsellor.displayName}</h1>
               {counsellor.verified && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded-full border border-success/40 bg-success/10 px-2.5 py-1 text-xs font-semibold text-success">
                   <BadgeCheck className="size-3.5" /> Verified
                 </span>
               )}
@@ -60,7 +60,7 @@ export default async function CounsellorPage({ params }: { params: Promise<{ id:
                 {counsellor.priceRange}
               </p>
             )}
-            <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-800">
+            <div className="mt-6 rounded-lg border border-warning/40 bg-warning/10 p-4 text-xs leading-5 text-warning">
               CampusScope lists independent counsellors and does not process payments. Confirm
               qualifications, fees, and refund terms directly. Never share OTPs, passwords, or
               payment credentials.

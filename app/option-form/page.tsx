@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { AppShell } from '@/components/app-shell'
+import { PageHeader } from '@/components/page-header'
 import { ArrowDown, ArrowUp, FileDown, Loader2, Printer, X } from 'lucide-react'
 import type { PredictorResult } from '@/lib/types'
 import { BRANCHES } from '@/lib/branches'
@@ -21,9 +22,9 @@ const branchOptions = BRANCHES
 
 const STORAGE_KEY = 'campusscope-option-form'
 const bandStyles: Record<string, string> = {
-  Safe: 'bg-green-100 text-green-700',
-  Target: 'bg-amber-100 text-amber-700',
-  Reach: 'bg-red-100 text-red-700',
+  Safe: 'bg-success/15 text-success',
+  Target: 'bg-warning/15 text-warning',
+  Reach: 'bg-reach/15 text-reach',
 }
 
 function csvEscape(value: unknown) {
@@ -132,12 +133,11 @@ export default function OptionFormPage() {
   return (
     <AppShell>
       <main className="mx-auto max-w-7xl px-5 py-10 pb-28">
-        <p className="eyebrow">Counselling utility</p>
-        <h1 className="mt-2 text-4xl font-bold tracking-tight">Option Form Generator</h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          Build a CAP preference list from your percentile and target branches. Reorder freely — CAP
-          allots the highest preference you clear. Export as CSV or PDF for the official portal.
-        </p>
+        <PageHeader
+          eyebrow="Counselling utility"
+          title="Option Form Generator"
+          lede="Build a CAP preference list from your percentile and target branches. Reorder freely — CAP allots the highest preference you clear. Export as CSV or PDF for the official portal."
+        />
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[380px_1fr] lg:items-start">
           <section className="rounded-2xl border border-border bg-card p-5 print:hidden">

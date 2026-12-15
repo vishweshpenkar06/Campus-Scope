@@ -21,7 +21,7 @@ export function RoiBadge({
   return (
     <span
       title="Average package ÷ 4-year tuition + hostel cost"
-      className={`inline-flex items-center gap-1 rounded-lg border border-green-200 bg-green-50 px-2.5 py-1 font-semibold text-green-700 ${
+      className={`inline-flex items-center gap-1 rounded-lg border border-green-200 bg-success/10 px-2.5 py-1 font-semibold text-success ${
         compact ? 'text-[10px]' : 'text-sm'
       }`}
     >

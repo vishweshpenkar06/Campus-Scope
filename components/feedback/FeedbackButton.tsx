@@ -71,7 +71,7 @@ export function FeedbackButton() {
             </div>
 
             {state === 'sent' ? (
-              <div className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+              <div className="mt-5 rounded-lg border border-success/40 bg-success/10 p-4 text-sm text-emerald-800">
                 Thanks — feedback saved. If you left an email, we may follow up.
               </div>
             ) : (
@@ -116,7 +116,7 @@ export function FeedbackButton() {
                     className="h-9 rounded-lg border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
                   />
                 </label>
-                {error && <p className="text-sm text-red-700">{error}</p>}
+                {error && <p className="text-sm text-reach">{error}</p>}
                 <button
                   disabled={state === 'sending'}
                   className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"

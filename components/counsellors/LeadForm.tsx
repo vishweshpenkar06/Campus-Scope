@@ -40,7 +40,7 @@ export function LeadForm({ counsellorId, counsellorName }: { counsellorId: strin
 
   if (state === 'sent') {
     return (
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-sm leading-6 text-emerald-800">
+      <div className="rounded-xl border border-success/40 bg-success/10 p-5 text-sm leading-6 text-emerald-800">
         <CheckCircle2 className="mb-2 size-5" />
         Request sent to {counsellorName}. They will contact you on the number you provided. If you do
         not hear back, call the counsellor directly — CampusScope does not process payments.
@@ -117,7 +117,7 @@ export function LeadForm({ counsellorId, counsellorName }: { counsellorId: strin
         />
       </label>
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-reach">
           {error}
         </p>
       )}

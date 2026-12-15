@@ -20,7 +20,7 @@ type Comment = { id: number; content: string; createdAt: string; authorName: str
 
 function SeniorBadge() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700">
+    <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success">
       <ShieldCheck className="size-3" /> Verified senior
     </span>
   )

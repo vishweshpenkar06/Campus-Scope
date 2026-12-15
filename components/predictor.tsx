@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { ArrowRight, CircleHelp, RotateCcw, Shield, Target, TrendingUp } from 'lucide-react'
@@ -8,6 +8,9 @@ import type { PredictorResult } from '@/lib/types'
 import { SourceBadge } from '@/components/data/SourceBadge'
 import { useLanguage } from '@/components/i18n/use-language'
 import { BRANCHES } from '@/lib/branches'
+import { clearChance } from '@/lib/probability'
+import { loadProfile, saveProfile } from '@/lib/profile'
+import { CATEGORIES } from '@/lib/categories'
 
 export function Predictor({ defaultExam }: { defaultExam?: 'JEE' | 'CET' }) {
   const { t } = useLanguage()
@@ -21,12 +24,28 @@ export function Predictor({ defaultExam }: { defaultExam?: 'JEE' | 'CET' }) {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
+  // Shared profile (IMP3.0 Wave 2.2): prefill from onboarding, remember edits —
+  // percentile is typed once, not per tool.
+  useEffect(() => {
+    const profile = loadProfile()
+    if (profile.percentile !== undefined) setPercentile(String(profile.percentile))
+    if (profile.category) setCategory(profile.category)
+    if (profile.branch && profile.branch !== 'All Branches') setBranch(profile.branch)
+    if (profile.exam && !defaultExam) setExam(profile.exam)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    saveProfile({ category, branch, exam })
+  }, [category, branch, exam])
+
   async function submit(event: React.FormEvent) {
     event.preventDefault()
     setLoading(true)
     setError('')
     setResult(null)
     try {
+      saveProfile({ percentile: Number(percentile), category, branch, exam })
       const response = await fetch('/api/predict', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -71,11 +90,11 @@ export function Predictor({ defaultExam }: { defaultExam?: 'JEE' | 'CET' }) {
               onChange={(e) => setCategory(e.target.value)}
               className="h-11 rounded-lg border border-input bg-background px-3 text-sm font-normal text-foreground outline-none focus:ring-2 focus:ring-ring"
             >
-              <option value="OPEN">OPEN</option>
-              <option value="OBC">OBC</option>
-              <option value="SC">SC</option>
-              <option value="ST">ST</option>
-              <option value="TFWS">TFWS</option>
+              {CATEGORIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.label}
+                </option>
+              ))}
             </select>
           </label>
         </div>
@@ -166,15 +185,15 @@ export function Predictor({ defaultExam }: { defaultExam?: 'JEE' | 'CET' }) {
             <p className="mt-1 text-lg font-semibold">{result.band}</p>
 
             <div className="mt-5 flex gap-3">
-              <div className="flex items-center gap-1.5 rounded-lg bg-green-50 px-3 py-1.5 text-sm font-medium text-green-700">
+              <div className="flex items-center gap-1.5 rounded-lg bg-success/10 px-3 py-1.5 text-sm font-medium text-success">
                 <Shield className="size-3.5" />
                 {result.summary.safe} Safe
               </div>
-              <div className="flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-700">
+              <div className="flex items-center gap-1.5 rounded-lg bg-warning/10 px-3 py-1.5 text-sm font-medium text-warning">
                 <Target className="size-3.5" />
                 {result.summary.target} Target
               </div>
-              <div className="flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-sm font-medium text-red-700">
+              <div className="flex items-center gap-1.5 rounded-lg bg-reach/10 px-3 py-1.5 text-sm font-medium text-reach">
                 <TrendingUp className="size-3.5" />
                 {result.summary.reach} Reach
               </div>
@@ -205,16 +224,21 @@ export function Predictor({ defaultExam }: { defaultExam?: 'JEE' | 'CET' }) {
                         />
                       </div>
                     </div>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        c.classification === 'Safe'
-                          ? 'bg-green-100 text-green-700'
-                          : c.classification === 'Target'
-                            ? 'bg-amber-100 text-amber-700'
-                            : 'bg-red-100 text-red-700'
-                      }`}
-                    >
-                      {c.classification}
+                    <span className="flex flex-col items-end gap-1">
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                          c.classification === 'Safe'
+                            ? 'bg-success/15 text-success'
+                            : c.classification === 'Target'
+                              ? 'bg-warning/15 text-warning'
+                              : 'bg-reach/15 text-reach'
+                        }`}
+                      >
+                        {c.classification}
+                      </span>
+                      <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
+                        ~{Math.round(clearChance(Number(percentile) || 0, c.percentile) * 100)}% chance
+                      </span>
                     </span>
                   </Link>
                   </motion.div>

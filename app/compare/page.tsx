@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react'
 import { AppShell } from '@/components/app-shell'
+import { PageHeader } from '@/components/page-header'
 import { RoiBadge } from '@/components/roi-badge'
 import { formatINR, formatPackage, parseList } from '@/lib/format'
 import type { CollegeDetail, CompareResponse } from '@/lib/types'
@@ -27,8 +28,7 @@ function CompareContent() {
   return (
     <AppShell>
       <main className="mx-auto max-w-7xl px-5 py-10 pb-28">
-        <p className="text-sm font-semibold text-primary">Side by side</p>
-        <h1 className="mt-2 text-4xl font-bold tracking-tight">Compare colleges</h1>
+        <PageHeader eyebrow="Side by side" title="Compare colleges" />
 
         {!ids || ids.split(',').length < 2 ? (
           <div className="mt-10 rounded-xl border border-dashed border-border p-14 text-center">

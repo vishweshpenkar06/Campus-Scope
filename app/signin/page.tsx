@@ -38,7 +38,7 @@ export default function SignInPage() {
             <Loader2 className="size-4 animate-spin" /> Checking sign-in options…
           </div>
         ) : !google && !resend ? (
-          <div className="mt-8 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-800">
+          <div className="mt-8 rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm leading-6 text-warning">
             Sign-in is not configured in this preview. The predictor, directory, and Ask work without
             an account.
           </div>
@@ -57,7 +57,7 @@ export default function SignInPage() {
               <div className="rounded-xl border border-border bg-card p-4">
                 <p className="text-sm font-semibold">Email me a sign-in link</p>
                 {state === 'sent' ? (
-                  <p className="mt-2 text-sm text-emerald-700">
+                  <p className="mt-2 text-sm text-success">
                     Check your inbox. The link expires in 24 hours.
                   </p>
                 ) : (
@@ -94,7 +94,7 @@ export default function SignInPage() {
                         />
                       </div>
                     </label>
-                    {error && <p className="text-xs text-red-700">{error}</p>}
+                    {error && <p className="text-xs text-reach">{error}</p>}
                     <button
                       disabled={state === 'sending'}
                       className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"

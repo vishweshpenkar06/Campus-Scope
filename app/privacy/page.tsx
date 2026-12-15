@@ -15,7 +15,7 @@ export default function PrivacyPage() {
           <p><strong className="text-foreground">Analytics.</strong> We record aggregate product events such as intent labels and page paths. We do not store free-text ask queries or phone numbers in analytics.</p>
           <p><strong className="text-foreground">Your controls.</strong> You can ask for account deletion or an export of your saved data by contacting the maintainer through the feedback button. This beta is not directed at children under 18 without a parent or guardian.</p>
           <p><strong className="text-foreground">Data sources.</strong> Cutoff data comes from public official Maharashtra CAP PDFs. Personal data is not part of the cutoff dataset.</p>
-          <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-800">
+          <p className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-xs leading-5 text-warning">
             This is a beta policy, not a substitute for a legally reviewed privacy notice. A full
             DPDP-compliant notice and grievance contact will be published before commercial launch.
           </p>

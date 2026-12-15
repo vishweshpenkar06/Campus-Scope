@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { AppShell } from '@/components/app-shell'
+import { PageHeader } from '@/components/page-header'
 import { Reorder, motion } from 'framer-motion'
 import { findOrderWarnings, simulateAllotment, type SimulatorChoice } from '@/lib/simulator'
 import { AlertTriangle, GripVertical, Loader2, Plus, X, Trophy } from 'lucide-react'
@@ -45,13 +46,15 @@ export default function SimulatorPage() {
   return (
     <AppShell>
       <main className="mx-auto max-w-7xl px-5 py-10 pb-28">
-        <p className="eyebrow">CAP / JoSAA simulator</p>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-          <h1 className="text-4xl font-bold tracking-tight">Mock Option Form Simulator</h1>
-          <Link href="/option-form" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
-            Prefer a printable list? Use the Option Form generator →
-          </Link>
-        </div>
+        <PageHeader
+          eyebrow="CAP / JoSAA simulator"
+          title="Mock Option Form Simulator"
+          actions={
+            <Link href="/option-form" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+              Prefer a printable list? Use the Option Form generator →
+            </Link>
+          }
+        />
 
         <section className="mt-6 flex flex-wrap gap-3 rounded-2xl border border-border bg-card p-4">
             <label className="grid gap-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">
@@ -123,7 +126,7 @@ export default function SimulatorPage() {
                               {choice.branch} · closing cutoff {choice.cutoff.toFixed(2)}
                             </p>
                           </div>
-                          {allotted && <Trophy className="size-4 shrink-0 text-green-600" aria-label="Probable allotment" />}
+                          {allotted && <Trophy className="size-4 shrink-0 text-success" aria-label="Probable allotment" />}
                           <button
                             onClick={() => setChoices((cur) => cur.filter((c) => c !== choice))}
                             aria-label={`Remove ${choice.name}`}
@@ -133,7 +136,7 @@ export default function SimulatorPage() {
                           </button>
                         </div>
                         {warning && (
-                          <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs text-amber-700">
+                          <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-warning/10 px-2.5 py-1.5 text-xs text-warning">
                             <AlertTriangle className="mt-0.5 size-3 shrink-0" />
                             {warning.message}
                           </p>
@@ -144,7 +147,7 @@ export default function SimulatorPage() {
                 </Reorder.Group>
 
                 {warnings.length > 0 && (
-                  <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-amber-700">
+                  <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-warning">
                     <AlertTriangle className="size-3.5" />
                     {warnings.length} rule warning{warnings.length > 1 ? 's' : ''} — drag to fix ordering.
                   </p>
@@ -153,13 +156,13 @@ export default function SimulatorPage() {
                   <motion.div
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className={`mt-4 rounded-xl border p-4 text-sm ${allotment ? 'border-green-300 bg-green-50' : 'border-destructive/20 bg-destructive/5'}`}
+                    className={`mt-4 rounded-xl border p-4 text-sm ${allotment ? 'border-green-300 bg-success/10' : 'border-destructive/20 bg-destructive/5'}`}
                   >
                     {allotment ? (
                       <>
                         <strong>Probable allotment:</strong> #{allotment.allottedIndex + 1}{' '}
                         {allotment.choice.name} · {allotment.choice.branch}
-                        <span className="block text-xs text-green-700">
+                        <span className="block text-xs text-success">
                           First preference your percentile clears at the latest recorded cutoff.
                         </span>
                       </>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react'
 import { CollegeCard } from './college-card'
+import { Reveal, RevealItem } from './motion/reveal'
 import type { CollegeListResponse } from '@/lib/types'
 import { BRANCHES } from '@/lib/branches'
 
@@ -99,13 +100,13 @@ export function CollegeExplorer() {
   const reset = () => setFilters(emptyFilters)
 
   return (
-    <section className="mx-auto max-w-7xl px-5 pb-28">
+    <section>
       <form
         onSubmit={(event) => {
           event.preventDefault()
           load()
         }}
-        className="rounded-2xl border border-border bg-card p-4 shadow-sm"
+        className="rounded-xl border border-border bg-card p-4 shadow-sm"
       >
         <div className="flex items-center gap-2 text-sm font-semibold">
           <SlidersHorizontal className="size-4 text-primary" /> Refine your shortlist{' '}
@@ -199,14 +200,14 @@ export function CollegeExplorer() {
 
       <div className="mt-8 flex items-end justify-between">
         <div>
-          <p className="text-sm font-semibold text-primary">Explore the shortlist</p>
-          <h2 className="mt-1 text-3xl font-bold tracking-tight">Find your next campus</h2>
+          <p className="eyebrow">Explore the shortlist</p>
+          <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight">Find your next campus</h2>
         </div>
         {data && (
           <div className="text-right">
             <p className="text-sm text-muted-foreground">{data.meta.total} colleges</p>
             {(data as CollegeListResponse & { source?: string }).source === 'preview-demo' && (
-              <p className="mt-1 text-xs text-amber-700">Preview dataset</p>
+              <p className="mt-1 text-xs text-warning">Preview dataset</p>
             )}
           </div>
         )}
@@ -231,11 +232,15 @@ export function CollegeExplorer() {
         </div>
       ) : data?.data.length ? (
         <>
-          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {data.data.map((college) => (
-              <CollegeCard key={college.id} college={college} />
-            ))}
-          </div>
+          <Reveal>
+            <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {data.data.map((college) => (
+                <RevealItem key={college.id}>
+                  <CollegeCard college={college} />
+                </RevealItem>
+              ))}
+            </div>
+          </Reveal>
           <div className="mt-8 flex items-center justify-center gap-3">
             <button
               disabled={filters.page <= 1}

@@ -40,7 +40,7 @@ export function AskSenior({ collegeId, branches }: { collegeId: number; branches
       </p>
 
       {state === 'sent' ? (
-        <div className="mt-4 rounded-lg bg-green-50 p-4 text-sm font-medium text-green-700">
+        <div className="mt-4 rounded-lg bg-success/10 p-4 text-sm font-medium text-success">
           Request sent — a senior will get back to you here once connected.
         </div>
       ) : state === 'unauthorized' ? (

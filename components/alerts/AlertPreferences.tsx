@@ -48,7 +48,7 @@ export function AlertPreferences() {
       </p>
 
       {state === 'done' ? (
-        <p className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+        <p className="mt-4 flex items-center gap-2 rounded-lg border border-success/40 bg-success/10 p-3 text-sm text-emerald-800">
           <Check className="size-4" /> {message}
         </p>
       ) : (
@@ -100,7 +100,7 @@ export function AlertPreferences() {
             />
             I agree to receive these CampusScope alerts and can unsubscribe at any time.
           </label>
-          {message && state === 'error' && <p className="text-xs text-red-700">{message}</p>}
+          {message && state === 'error' && <p className="text-xs text-reach">{message}</p>}
           <button
             disabled={state === 'sending' || !types.length}
             className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"

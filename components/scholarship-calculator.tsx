@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Calculator, X } from 'lucide-react'
 import { formatINR } from '@/lib/format'
 import { bestNetTuitionPerYear, schemeMatrix, type ConcessionPolicy, type IncomeBracket } from '@/lib/scholarships'
@@ -27,6 +27,23 @@ export function ScholarshipCalculator({
   const [open, setOpen] = useState(false)
   const [category, setCategory] = useState('OPEN')
   const [income, setIncome] = useState<IncomeBracket>('under25L')
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    if (!open) return
+    previouslyFocusedRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    dialogRef.current?.focus()
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      if (previouslyFocusedRef.current?.isConnected) previouslyFocusedRef.current.focus()
+    }
+  }, [open])
 
   const rows = useMemo(() => schemeMatrix(category, income, policy), [category, income, policy])
   const hostel = hostelAvailable ? hostelFees : 0
@@ -46,9 +63,12 @@ export function ScholarshipCalculator({
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={() => setOpen(false)}>
           <div
+            ref={dialogRef}
             role="dialog"
+            aria-modal="true"
             aria-label="Scholarship calculator"
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-background p-6 shadow-2xl"
+            tabIndex={-1}
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-background p-6 shadow-2xl outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between">
@@ -97,14 +117,14 @@ export function ScholarshipCalculator({
                       <span className={row.eligible ? 'font-medium' : 'text-muted-foreground line-through decoration-muted-foreground/40'}>{row.name}</span>
                       {row.reason && !row.eligible && <span className="ml-1 text-xs text-muted-foreground">({row.reason})</span>}
                     </span>
-                    <span className={`shrink-0 font-semibold ${row.eligible ? 'text-green-700' : 'text-muted-foreground/50'}`}>
+                    <span className={`shrink-0 font-semibold ${row.eligible ? 'text-success' : 'text-muted-foreground/50'}`}>
                       −{row.concessionPct}%{!row.eligible && ' ✕'}
                     </span>
                   </li>
                 ))}
               </ul>
 
-              <div className="rounded-xl border border-green-300 bg-green-50 p-4">
+              <div className="rounded-xl border border-green-300 bg-success/10 p-4">
                 <p className="flex justify-between text-sm"><span>Net tuition / year</span><strong>{formatINR(netPerYear)}</strong></p>
                 {hostelAvailable && <p className="mt-1 flex justify-between text-sm"><span>Hostel / year</span><strong>{formatINR(hostel)}</strong></p>}
                 {cautionDeposit > 0 && <p className="mt-1 flex justify-between text-sm"><span>Caution deposit</span><strong>{formatINR(cautionDeposit)}</strong></p>}

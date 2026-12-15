@@ -112,7 +112,7 @@ export function CollegeDetail({
   ]
 
   return (
-    <main className="mx-auto max-w-7xl px-5 py-10 pb-28">
+    <main className="mx-auto max-w-7xl px-5 py-10 pb-28 lg:px-8">
       {(college.photoUrl || googleData?.photos?.[0]) && (
         <div className="relative mb-8 h-64 overflow-hidden rounded-xl bg-muted md:h-80">
           <Image
@@ -143,8 +143,8 @@ export function CollegeDetail({
 
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div>
-          <p className="text-sm font-semibold text-primary">College profile</p>
-          <h1 className="mt-2 max-w-3xl text-balance text-4xl font-bold tracking-tight">
+          <p className="eyebrow">College profile</p>
+          <h1 className="mt-3 max-w-3xl text-balance font-serif text-4xl font-semibold tracking-tight sm:text-5xl">
             {college.name}
           </h1>
           <p className="mt-3 flex items-center gap-2 text-muted-foreground">
@@ -171,7 +171,7 @@ export function CollegeDetail({
           </div>
 
           {college.instituteCode && (
-            <div className="mt-4 max-w-2xl rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs leading-5 text-emerald-800">
+            <div className="mt-4 max-w-2xl rounded-lg border border-success/40 bg-success/10 px-4 py-3 text-xs leading-5 text-emerald-800">
               <strong>Official DTE data.</strong> Institute code {college.instituteCode}. Cutoffs are
               verified from public Maharashtra CAP PDFs (2023–2026). Fees, placements, and reviews
               are not yet verified for this institute.
@@ -207,7 +207,7 @@ export function CollegeDetail({
             <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
               {googleData.rating && (
                 <span className="flex items-center gap-1">
-                  <Star className="size-4 fill-amber-500 text-amber-500" />
+                  <Star className="size-4 fill-warning text-amber-500" />
                   {googleData.rating.toFixed(1)} on Google
                   <span className="text-muted-foreground">({googleData.totalReviews.toLocaleString()} reviews)</span>
                 </span>
@@ -261,7 +261,7 @@ export function CollegeDetail({
         </div>
         {college.rating > 0 && (
           <div className="rounded-lg border border-border bg-card px-4 py-2 text-sm">
-            <Star className="mr-1 inline size-4 fill-amber-500 text-amber-500" />
+            <Star className="mr-1 inline size-4 fill-warning text-amber-500" />
             {formatRating(college.rating)} / 5
           </div>
         )}
@@ -319,11 +319,29 @@ export function CollegeDetail({
         </div>
       )}
 
-      <div className="mt-8 flex gap-1 overflow-x-auto border-b border-border">
-        {tabs.map((t) => (
+      <div role="tablist" aria-label="College sections" className="mt-8 flex gap-1 overflow-x-auto border-b border-border">
+        {tabs.map((t, index) => (
           <button
             key={t.id}
+            type="button"
+            role="tab"
+            id={`tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls={`panel-${t.id}`}
+            tabIndex={tab === t.id ? 0 : -1}
             onClick={() => setTab(t.id)}
+            onKeyDown={(event) => {
+              let next: number | null = null
+              if (event.key === 'ArrowRight') next = (index + 1) % tabs.length
+              if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length
+              if (event.key === 'Home') next = 0
+              if (event.key === 'End') next = tabs.length - 1
+              if (next !== null) {
+                event.preventDefault()
+                setTab(tabs[next].id)
+                document.getElementById(`tab-${tabs[next].id}`)?.focus()
+              }
+            }}
             className={`whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium transition ${
               tab === t.id
                 ? 'border-primary text-primary'
@@ -335,7 +353,7 @@ export function CollegeDetail({
         ))}
       </div>
 
-      <div className="mt-8">
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0} className="mt-8 outline-none">
         {tab === 'overview' && (
           <div className="grid gap-6">
             <p className="max-w-3xl text-base leading-7 text-muted-foreground">{college.overview}</p>
@@ -423,7 +441,7 @@ export function CollegeDetail({
                       <td className="p-4 text-sm">{formatPackage(p.avgPackage)}</td>
                       <td className="p-4 text-sm">{formatPackage(p.highestPackage)}</td>
                       <td className="p-4 text-sm">{p.placementRate}%</td>
-                      <td className="p-4 text-sm font-medium text-green-700">
+                      <td className="p-4 text-sm font-medium text-success">
                         {formatROI(p.avgPackage * 100000, totalFees)}
                       </td>
                     </tr>
@@ -467,7 +485,7 @@ export function CollegeDetail({
                   <div className="flex items-center justify-between">
                     <span className="font-medium">{review.author}</span>
                     <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                      <Star className="size-3.5 fill-amber-500 text-amber-500" />
+                      <Star className="size-3.5 fill-warning text-amber-500" />
                       {review.rating.toFixed(1)}
                     </span>
                   </div>
@@ -548,7 +566,7 @@ function GoogleReviewsSection({ googleData }: { googleData: GooglePlaceData }) {
                       {Array.from({ length: 5 }).map((_, j) => (
                         <Star
                           key={j}
-                          className={`size-3.5 ${j < review.rating ? 'fill-amber-500 text-amber-500' : 'text-muted-foreground/30'}`}
+                          className={`size-3.5 ${j < review.rating ? 'fill-warning text-amber-500' : 'text-muted-foreground/30'}`}
                         />
                       ))}
                     </div>
@@ -660,7 +678,7 @@ function CutoffTable({ cutoffs, collegeId }: { cutoffs: Detail['cutoffs']; colle
               </button>
             </div>
             {reportState === 'sent' ? (
-              <p className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+              <p className="mt-4 rounded-lg border border-success/40 bg-success/10 p-3 text-sm text-emerald-800">
                 Thanks — the report is in the review queue. If the source confirms the issue, the row
                 will be corrected or hidden.
               </p>
@@ -699,7 +717,7 @@ function CutoffTable({ cutoffs, collegeId }: { cutoffs: Detail['cutoffs']; colle
                     className="rounded-lg border border-input bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"
                   />
                 </label>
-                {reportState === 'error' && <p className="text-sm text-red-700">Could not submit. Try again.</p>}
+                {reportState === 'error' && <p className="text-sm text-reach">Could not submit. Try again.</p>}
                 <button disabled={reportState === 'sending'} className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">
                   {reportState === 'sending' ? 'Sending…' : 'Submit report'}
                 </button>

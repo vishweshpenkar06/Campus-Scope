@@ -25,8 +25,8 @@ export function SourceBadge({ sourceName, sourceUrl, sourceDate, verifiedAt }: P
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
         verified
-          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-          : 'border-amber-200 bg-amber-50 text-amber-700'
+          ? 'border-success/40 bg-success/10 text-success'
+          : 'border-warning/40 bg-warning/10 text-warning'
       }`}
       title={verified ? sourceUrl ?? undefined : 'This row has not been verified against an official source.'}
     >

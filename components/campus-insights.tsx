@@ -6,10 +6,10 @@ import type { CampusInsightRecord } from '@/lib/types'
 
 const strictnessTone = (value: string) =>
   value.startsWith('Very strict')
-    ? 'bg-red-100 text-red-700'
+    ? 'bg-reach/15 text-reach'
     : value.startsWith('Moderate')
-      ? 'bg-amber-100 text-amber-700'
-      : 'bg-green-100 text-green-700'
+      ? 'bg-warning/15 text-warning'
+      : 'bg-success/15 text-success'
 
 export function CampusInsights({ insights }: { insights: CampusInsightRecord[] }) {
   if (!insights.length) return null

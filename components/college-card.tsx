@@ -71,7 +71,7 @@ export function CollegeCard({ college }: { college: College }) {
           <span className="size-1 bg-primary" aria-hidden="true" />
           <span>Engineering</span>
           {college.instituteCode && (
-            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+            <span className="rounded-full border border-success/40 bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">
               DTE {college.instituteCode}
             </span>
           )}
@@ -122,17 +122,17 @@ export function CollegeCard({ college }: { college: College }) {
             ) : college.instituteCode ? (
               <>
                 <p className="text-xs text-muted-foreground">Official cutoff data</p>
-                <p className="text-sm font-semibold text-emerald-700">
+                <p className="text-sm font-semibold text-success">
                   {college._count?.cutoffs ? `${college._count.cutoffs.toLocaleString('en-IN')} rows` : 'Verified source'}
                 </p>
               </>
             ) : (
-              <p className="text-xs font-semibold text-amber-700">Fees not verified</p>
+              <p className="text-xs font-semibold text-warning">Fees not verified</p>
             )}
           </div>
           {college.rating > 0 && (
             <div className="flex items-center gap-1.5 text-sm">
-              <Star className="size-3.5 fill-amber-500 text-amber-500" />
+              <Star className="size-3.5 fill-warning text-amber-500" />
               {formatRating(college.rating)}
             </div>
           )}
