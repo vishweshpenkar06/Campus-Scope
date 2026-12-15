@@ -67,7 +67,9 @@ export function OnboardingModal({ onComplete }: { onComplete: (state: Onboarding
   }
 
   const skipRef = useRef(skip)
-  skipRef.current = skip
+  useEffect(() => {
+    skipRef.current = skip
+  })
 
   useEffect(() => {
     previouslyFocusedRef.current =

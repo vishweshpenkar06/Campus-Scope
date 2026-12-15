@@ -20,11 +20,7 @@ export function AnimatedNumber({
   const [display, setDisplay] = useState(0)
 
   useEffect(() => {
-    if (!inView) return
-    if (reduce) {
-      setDisplay(value)
-      return
-    }
+    if (!inView || reduce) return
     const controls = animate(0, value, {
       duration,
       ease: [0.16, 1, 0.3, 1],
@@ -36,7 +32,7 @@ export function AnimatedNumber({
   return (
     <>
       <span ref={ref} className={className} aria-hidden="true">
-        {display.toLocaleString('en-IN')}
+        {(reduce ? value : display).toLocaleString('en-IN')}
       </span>
       <span className="sr-only">{value.toLocaleString('en-IN')}</span>
     </>

@@ -27,11 +27,13 @@ export function Predictor({ defaultExam }: { defaultExam?: 'JEE' | 'CET' }) {
   // Shared profile (IMP3.0 Wave 2.2): prefill from onboarding, remember edits —
   // percentile is typed once, not per tool.
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- localStorage is only readable after mount */
     const profile = loadProfile()
     if (profile.percentile !== undefined) setPercentile(String(profile.percentile))
     if (profile.category) setCategory(profile.category)
     if (profile.branch && profile.branch !== 'All Branches') setBranch(profile.branch)
     if (profile.exam && !defaultExam) setExam(profile.exam)
+    /* eslint-enable react-hooks/set-state-in-effect */
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
