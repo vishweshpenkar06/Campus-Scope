@@ -4,8 +4,6 @@ CampusScope is a college shortlisting tool that turns official MHT-CET/JEE cutof
 
 ![CampusScope home](docs/screenshots/home.png)
 
-**Live link:** _add production URL_ (deploy with Vercel; see Deploy below).
-
 ## Results
 
 | Metric | Value |
